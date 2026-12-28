@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Prisoner's Dilemma Online — Can You Trust a Stranger?</title>
+  <meta
+    name="description"
+    content="Play a real-time multiplayer Iterated Prisoner's Dilemma. Cooperate or betray a stranger without knowing when the match ends, or test yourself in the 20-bot Strategy Lab."
+  />
+  <link rel="canonical" href="https://prisonersdilemma.cloud.run/" />
+  <meta name="theme-color" content="#F6F2E7" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://prisonersdilemma.cloud.run/" />
+  <meta property="og:site_name" content="Prisoner's Dilemma Online" />
+  <meta property="og:title" content="Prisoner's Dilemma Online — Can you trust a stranger?" />
+  <meta
+    property="og:description"
+    content="A fast multiplayer game theory experiment based on the Iterated Prisoner's Dilemma. No login required to play, try the Strategy Lab, or share."
+  />
+  <meta property="og:image" content="https://prisonersdilemma.cloud.run/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Prisoner's Dilemma Online — Can you trust a stranger?" />
+  <meta
+    name="twitter:description"
+    content="Cooperate or betray a stranger in real time. Nobody knows when the match ends."
+  />
+  <meta name="twitter:image" content="https://prisonersdilemma.cloud.run/og-card.png" />
+
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
+  <link rel="alternate" type="text/plain" title="AI Summary (llms.txt)" href="https://prisonersdilemma.cloud.run/llms.txt" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'"
+  />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+
+  <!-- Structured Data for Search & Generative Engines (GEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "name": "Prisoner's Dilemma Online",
+        "alternateName": ["Dilema do Prisioneiro Online", "El Dilema del Prisionero Online", "DILEMA"],
+        "url": "https://prisonersdilemma.cloud.run/",
+        "image": "https://prisonersdilemma.cloud.run/og-card.png",
+        "description": "A real-time multiplayer Iterated Prisoner's Dilemma web game where players choose to cooperate or betray a stranger, face 20 classic game-theory bots in the Strategy Lab, and explore honest opponent provenance.",
+        "genre": ["Strategy", "Game Theory", "Multiplayer Experiment"],
+        "gamePlatform": ["Web Browser", "Mobile Web"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "pt-BR", "es", "fr", "de", "ja", "ko", "zh-CN"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Prisoner's Dilemma Online?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Prisoner's Dilemma Online (localized as Dilema do Prisioneiro Online in Portuguese) is a free real-time multiplayer Iterated Prisoner's Dilemma game. Every round you choose to Cooperate or Betray a stranger without knowing when the match ends, then review honest opponent provenance or play the 20-bot Strategy Lab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does scoring work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If both players cooperate, each earns +3 coins. If one betrays while the other cooperates, the betrayer earns +5 and the cooperator earns 0. If both betray, each earns +1 coin. The leaderboard uses a Bayesian-smoothed average so lucky short streaks cannot unfairly beat consistent players."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an account to play or share?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. You can play immediately as a guest, try the unranked Strategy Lab, and export a Stories share card without logging in. Signing in with Google is optional and only needed to save a unique handle on the global leaderboard."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div id="root">
+    <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F6F2E7;color:#1B1916;font-family:system-ui,-apple-system,sans-serif;padding:1.5rem;text-align:center;">
+      <style>
+        @keyframes pdoPulse{0%,80%,100%{opacity:.22;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+      </style>
+      <div style="background:#FFFDF8;border:2px solid #1B1916;border-radius:20px;box-shadow:0 4px 0 rgba(27,25,22,.14);padding:1.5rem 2rem;display:flex;flex-direction:column;align-items:center;gap:0.9rem;">
+        <img src="/icon-72.webp" alt="Prisoner's Dilemma Online" width="56" height="56" style="width:56px;height:56px;border-radius:14px;display:block;" />
+        <div style="display:flex;gap:8px;align-items:center;" aria-label="Loading">
+          <span style="width:9px;height:9px;border-radius:999px;background:#1B1916;animation:pdoPulse 1.2s infinite ease-in-out;"></span>
+          <span style="width:9px;height:9px;border-radius:999px;background:#1B1916;animation:pdoPulse 1.2s infinite ease-in-out .18s;"></span>
+          <span style="width:9px;height:9px;border-radius:999px;background:#1B1916;animation:pdoPulse 1.2s infinite ease-in-out .36s;"></span>
+        </div>
+        <a id="pdo-reload-hint" href="/" style="display:none;margin-top:0.25rem;font-size:13px;font-weight:700;color:#1D773F;text-decoration:underline;">Reload</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    setTimeout(function () {
+      if (!window.__PDO_MOUNTED) {
+        var el = document.getElementById('pdo-reload-hint');
+        if (el) el.style.display = 'inline-block';
+      }
+    }, 6000);
+  </script>
+  <noscript>
+    <main style="max-width:720px;margin:2rem auto;padding:1.5rem;font-family:system-ui,-apple-system,sans-serif;color:#1B1916;background:#F6F2E7;line-height:1.6;">
+      <h1 style="font-size:2rem;margin:0 0 0.5rem;">Prisoner's Dilemma Online</h1>
+      <p style="margin:0 0 1rem;">Can you trust a stranger? Play a free real-time multiplayer Iterated Prisoner's Dilemma where nobody knows when the match ends.</p>
+      <section aria-label="Payoff Matrix" style="margin:1.25rem 0;">
+        <h2 style="font-size:1.2rem;margin:0 0 0.5rem;">Payoff Matrix</h2>
+        <ul style="margin:0;padding-left:1.25rem;">
+          <li><strong>Both Cooperate:</strong> +3 / +3 coins</li>
+          <li><strong>One Betrays, One Cooperates:</strong> +5 / 0 coins</li>
+          <li><strong>Both Betray:</strong> +1 / +1 coins</li>
+        </ul>
+      </section>
+      <section aria-label="Game Theory and Strategy Lab" style="margin:1.25rem 0;">
+        <h2 style="font-size:1.2rem;margin:0 0 0.5rem;">Why Unpredictable Endings Matter</h2>
+        <p style="margin:0;">When you know the last round, rational players defect early. Hiding the end keeps cooperation viable and lets you test classic Robert Axelrod strategies—like Tit for Tat, Grim Trigger, Pavlov, and Prober—inside the unranked 20-bot Strategy Lab.</p>
+      </section>
+      <p style="margin:1.25rem 0 0;">Enable JavaScript to play Prisoner's Dilemma Online in real time.</p>
+    </main>
+  </noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

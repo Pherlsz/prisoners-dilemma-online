@@ -1,0 +1,11 @@
+node_modules/
+.env*
+!.env.example
+dist/
+.DS_Store
+*.log
+firebase-applet-config.json
+.firebaserc
+dilema-source.tar.gz
+upload/
+.gemini/

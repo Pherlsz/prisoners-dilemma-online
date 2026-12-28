@@ -1,0 +1,41 @@
+# Prisoner's Dilemma Online
+
+> Real-time multiplayer Iterated Prisoner's Dilemma game and 20-bot Strategy Lab: "Can you trust a stranger?"
+
+## Overview
+- **Live URL**: https://prisonersdilemma.cloud.run
+- **Localized names**: `Prisoner's Dilemma Online` (EN), `Dilema do Prisioneiro Online` (PT), `El Dilema del Prisionero Online` (ES), `Dilemme du Prisonnier en Ligne` (FR), `Gefangenendilemma Online` (DE), `囚人のジレンマ オンライン` (JA), `죄수의 딜레마 온라인` (KO), `囚徒困境在线` (ZH)
+- **Languages**: Português, English, Español, Français, Deutsch, 日本語, 한국어, 中文
+- **Account required?**: No. Guests can play immediately, try the unranked Strategy Lab, and share Stories cards without logging in. Google Sign-In is optional and only needed to claim a unique `@handle` on the global leaderboard.
+
+## Core Rules
+- Two players simultaneously choose **Cooperate** or **Betray** each round.
+- **Payoff Matrix**:
+  - Both Cooperate: **+3 / +3**
+  - One Betrays, One Cooperates: **+5 / 0**
+  - Both Betray: **+1 / +1**
+- **Unpredictable ending**: Nobody knows when a match will end, eliminating backward-induction bias and keeping every decision meaningful.
+- **Turn timer**: 12 seconds per round. Automatic timeout moves are explicitly tagged as `auto_timeout` and excluded from voluntary behavioral metrics. Two consecutive timeouts end the match by W.O.
+
+## Opponents & Honest Provenance
+In ranked mode, players face one of:
+1. Another live **external client** connected in real time (honestly labeled as unverified — the server cannot prove whether an external connection is human or automated).
+2. An anonymous **ranked pattern** derived statistically from qualified matches (never exposing a player's `@handle`).
+3. One of **12 classic server-side strategy bots** (from a 20-strategy game-theory library including Tit for Tat, Suspicious Tit for Tat, Tit for Two Tats, Grim Trigger, Pavlov/WSLS, Generous TFT, Joss, Prober, Hard Prober, Davis, Firm But Fair, Fool Me Once, Handshake, Reverse Grim, Spiteful TFT, Negation, Alternator, Random, Always Cooperate, Always Defect).
+
+At match end, the Turing reveal reports honest provenance: external unverified connections return `verifiable: false` / `correct: null` rather than pretending certainty.
+
+## Strategy Lab (Unranked)
+Players can launch an optional unranked campaign of **4, 6, or 10 matches** against randomized bots from the full 20-strategy library. Individual bot identities stay hidden until the campaign ends, when **Classifier V2** evaluates only server-verified manual decisions and may explicitly abstain (`insufficient`, `ambiguous`, `unmatched`, or `supported`).
+
+## Fair Ranking
+The leaderboard ranks registered players using a Bayesian-smoothed coins-per-round score (`(coins + 2.0 * 20) / (rounds + 20)`) alongside exact career average (`coins / rounds`), preventing lucky short streaks from skewing the top while never penalizing players who play more rounds.
+
+## Privacy by Design (LGPD / GDPR / ECA Digital)
+- Optional behavioral analytics and cross-match carryover are **OFF by default** and require explicit opt-in inside the Privacy modal.
+- No IP addresses, raw User-Agent strings, GPS coordinates, or device fingerprints are stored in the application database.
+- Country is derived strictly from CDN/proxy headers (or `UN`); no timezone/locale inference is used for geographic region.
+- Authenticated users can delete their profile, handle, and ghost record directly via `DELETE /api/profile`.
+
+## Sharing
+Completed ranked matches generate a vertical `1080×1920` Stories PNG card with both mascots reacting, exact final score, move sequence, and no opponent spoiler by default.
