@@ -2936,8 +2936,8 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
   dailyDocs.sort((a, b) => b.date.localeCompare(a.date));
   for (const item of dailyDocs.slice(0, 60)) {
     const d = item.data;
-    const coops = Number(d.humanCoops || 0);
-    const betrays = Number(d.humanBetrays || 0);
+    const coops = Number(d.coopMoves ?? d.humanCoops ?? 0);
+    const betrays = Number(d.betrayMoves ?? d.humanBetrays ?? 0);
     const tot = coops + betrays;
     insDaily.run(
       item.date,

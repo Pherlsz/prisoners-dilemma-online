@@ -99,9 +99,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
       </header>
 
       {/* Main Split Editorial Layout */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1.12fr_0.88fr] gap-6 lg:gap-12 xl:gap-16 items-start pt-4 lg:pt-10 pb-6">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] gap-6 lg:gap-12 xl:gap-16 items-start pt-4 lg:pt-10 pb-6">
         {/* LEFT: Hook + Mascot Duel Stage + Instant Play CTA */}
-        <div className="flex flex-col gap-4 lg:gap-6">
+        <div className="flex flex-col gap-4 lg:gap-6 min-w-0">
           <div className="text-center lg:text-left">
             <h1 className="font-display text-[30px] sm:text-[42px] lg:text-[54px] xl:text-[60px] font-bold text-[#1B1916] leading-[1.03] tracking-tight m-0 break-words">
               {brand.prefix}

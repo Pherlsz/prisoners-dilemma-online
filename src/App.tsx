@@ -3,12 +3,13 @@ import { X, Loader2, Trash2 } from 'lucide-react';
 import type { FirebaseUser } from './firebase';
 import { detectInitialLocale, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
 import { SFX, setSoundEnabled } from './utils/sfx';
-import { getClientContext, recordMatchForSessionCarryover, trackTelemetryEvent } from './utils/telemetry';
+import { getClientContext, recordMatchForSessionCarryover, trackTelemetryEvent, shouldShowConsentPrompt, dismissConsentPrompt, setAnalyticsConsent } from './utils/telemetry';
 import { LobbyScreen } from './components/LobbyScreen';
 import { MatchScreen } from './components/MatchScreen';
 import { ModalDialog } from './components/ModalDialog';
 import { GameOverFallback } from './components/GameOverFallback';
-import { PrivacyModal } from './components/PrivacyModal';
+import { TermsScreen } from './components/TermsScreen';
+import { AnalyticsConsentPrompt } from './components/AnalyticsConsentPrompt';
 import { OpponentAvatar, PlayerAvatar, preloadMascots } from './components/Avatars';
 import { sanitizeHandle, isValidHandleFormat } from '../shared/game-engine.js';
 import type { LeaderboardEntry, MatchActiveState, MatchEndData, Move, PlayerStats } from './types';
@@ -104,11 +105,20 @@ function getInitialNonRootPath(): string | null {
   return path === '/' ? null : path;
 }
 
+function isTermsPath(p: string | null): boolean {
+  return p === '/terms' || p === '/termos';
+}
+
 export function App() {
-  const [pendingPath, setPendingPath] = useState<string | null>(() => getInitialNonRootPath());
-  const [route, setRoute] = useState<'game' | 'checking' | 'analytics'>(() =>
-    getInitialNonRootPath() ? 'checking' : 'game'
-  );
+  const [pendingPath, setPendingPath] = useState<string | null>(() => {
+    const p = getInitialNonRootPath();
+    return isTermsPath(p) ? null : p;
+  });
+  const [route, setRoute] = useState<'game' | 'terms' | 'checking' | 'analytics'>(() => {
+    const p = getInitialNonRootPath();
+    if (isTermsPath(p)) return 'terms';
+    return p ? 'checking' : 'game';
+  });
   const [locale, setLocale] = useState<Locale>(() => detectInitialLocale());
   const t = getT(locale);
 
@@ -130,7 +140,7 @@ export function App() {
   const [handleStatus, setHandleStatus] = useState<'idle' | 'checking' | 'ok' | 'taken' | 'invalid'>('idle');
   const [handleSuggestions, setHandleSuggestions] = useState<string[]>([]);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [showConsentPrompt, setShowConsentPrompt] = useState(() => shouldShowConsentPrompt());
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [gameOverRetryKey, setGameOverRetryKey] = useState(0);
@@ -321,6 +331,20 @@ export function App() {
       cancelled = true;
     };
   }, [route, authResolved, fbUser, pendingPath]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const p = getInitialNonRootPath();
+      if (isTermsPath(p)) {
+        setRoute('terms');
+      } else if (!p) {
+        setPendingPath(null);
+        setRoute('game');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     if (!matchState || matchState.reconnectRemaining === null || matchState.reconnectRemaining <= 0) return;
@@ -901,6 +925,34 @@ export function App() {
     return <main className="min-h-[100dvh]">{loadingFallback}</main>;
   }
 
+  const openTerms = () => {
+    SFX.click();
+    if (window.location.pathname !== '/terms') {
+      window.history.pushState(null, '', '/terms');
+    }
+    setRoute('terms');
+    window.scrollTo({ top: 0 });
+  };
+
+  const closeTerms = () => {
+    SFX.click();
+    window.history.pushState(null, '', '/');
+    setRoute('game');
+    setShowConsentPrompt(shouldShowConsentPrompt());
+  };
+
+  if (route === 'terms') {
+    return (
+      <main className="min-h-[100dvh]">
+        <TermsScreen
+          t={t}
+          onBack={closeTerms}
+          onConsentChange={handleConsentChange}
+        />
+      </main>
+    );
+  }
+
   if (route === 'analytics') {
     if (!authResolved || !fbUser) {
       return <main className="min-h-[100dvh]">{loadingFallback}</main>;
@@ -938,10 +990,7 @@ export function App() {
           onToggleSound={handleToggleSound}
           onPlay={handlePlay}
           onStartLab={handleStartLab}
-          onOpenPrivacy={() => {
-            SFX.click();
-            setPrivacyOpen(true);
-          }}
+          onOpenPrivacy={openTerms}
           isLoggedIn={!!fbUser}
           userHandle={userHandle}
           userRank={userRank}
@@ -1244,13 +1293,28 @@ export function App() {
         )}
       </ModalDialog>
 
-      {/* Privacy & LGPD / ECA Digital Consent Modal */}
-      <PrivacyModal
-        open={privacyOpen}
-        t={t}
-        onClose={() => setPrivacyOpen(false)}
-        onConsentChange={handleConsentChange}
-      />
+      {/* Non-blocking entry popup for optional anonymous analytics */}
+      {route === 'game' && screen === 'lobby' && !mmOpen && showConsentPrompt && (
+        <AnalyticsConsentPrompt
+          t={t}
+          onAccept={() => {
+            SFX.click();
+            setAnalyticsConsent(true);
+            setShowConsentPrompt(false);
+            handleConsentChange();
+          }}
+          onDismiss={() => {
+            SFX.click();
+            dismissConsentPrompt();
+            setShowConsentPrompt(false);
+          }}
+          onCloseSession={() => {
+            SFX.click();
+            setShowConsentPrompt(false);
+          }}
+          onViewTerms={openTerms}
+        />
+      )}
     </main>
   );
 }

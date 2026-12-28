@@ -2,6 +2,7 @@
 // Zero IP, zero cookies, zero fingerprint, zero persistent guest tracking.
 
 const CONSENT_KEY = 'pdo_analytics_consent';
+const PROMPT_DISMISSED_KEY = 'pdo_analytics_prompt_dismissed';
 const SESSION_MATCHES_KEY = 'pdo_tab_matches';
 const SESSION_PREV_BETRAYED_KEY = 'pdo_tab_prev_betrayed';
 
@@ -42,10 +43,30 @@ export function hasAnalyticsConsent(): boolean {
   }
 }
 
+export function shouldShowConsentPrompt(): boolean {
+  try {
+    return (
+      localStorage.getItem(CONSENT_KEY) !== 'granted' &&
+      localStorage.getItem(PROMPT_DISMISSED_KEY) !== '1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function dismissConsentPrompt(): void {
+  try {
+    localStorage.setItem(PROMPT_DISMISSED_KEY, '1');
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
 export function setAnalyticsConsent(granted: boolean): void {
   try {
     if (granted) {
       localStorage.setItem(CONSENT_KEY, 'granted');
+      localStorage.setItem(PROMPT_DISMISSED_KEY, '1');
     } else {
       localStorage.removeItem(CONSENT_KEY);
       sessionStorage.removeItem(SESSION_MATCHES_KEY);

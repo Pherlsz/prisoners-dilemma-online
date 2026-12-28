@@ -195,12 +195,12 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
       )}
 
       {/* Main Arena: Compact Mobile / 2-col Desktop Duel Stage */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1.12fr_0.88fr] gap-4 lg:gap-9 xl:gap-12 items-start">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] gap-4 lg:gap-9 xl:gap-12 items-start">
         {/* LEFT: Neutral Duel Stage + Timer/Reveal Slot + Equal-Hierarchy Actions */}
-        <div className="flex flex-col gap-3.5 lg:gap-6">
-          <div className="grid grid-cols-2 gap-3.5 lg:gap-7 pt-1.5">
+        <div className="flex flex-col gap-3.5 lg:gap-6 min-w-0">
+          <div className="grid grid-cols-2 gap-3.5 lg:gap-7 pt-1.5 min-w-0">
             {/* Player Card (soft neutral blue-paper) */}
-            <div className="duel-card duel-card-player px-3 lg:px-6 pt-3 lg:pt-5 pb-3 lg:pb-5 flex flex-col items-center text-center">
+            <div className="duel-card duel-card-player px-3 lg:px-6 pt-3 lg:pt-5 pb-3 lg:pb-5 flex flex-col items-center text-center min-w-0 overflow-hidden">
               <div className="sticky-tape" />
               {playerPop && (
                 <div
@@ -240,7 +240,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
             </div>
 
             {/* Stranger Card (warm neutral paper — never pre-colored red) */}
-            <div className="duel-card duel-card-stranger px-3 lg:px-6 pt-3 lg:pt-5 pb-3 lg:pb-5 flex flex-col items-center text-center">
+            <div className="duel-card duel-card-stranger px-3 lg:px-6 pt-3 lg:pt-5 pb-3 lg:pb-5 flex flex-col items-center text-center min-w-0 overflow-hidden">
               <div className="sticky-tape" />
               {oppPop && (
                 <div
@@ -331,14 +331,14 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
             </div>
 
             {/* Equal-hierarchy semantic action buttons — NO fixed +3/+5 promises */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 min-w-0">
               <button
                 type="button"
                 data-testid="cooperate-btn"
                 disabled={controlsDisabled}
                 aria-pressed={coopSelected}
                 onClick={() => onMove('C')}
-                className={`play-btn bg-[#1D773F] text-white py-3.5 sm:py-4 lg:py-6 px-3 lg:px-5 flex flex-col items-center justify-center gap-1.5 relative ${
+                className={`play-btn bg-[#1D773F] text-white py-3.5 sm:py-4 lg:py-6 px-2.5 sm:px-3 lg:px-5 flex flex-col items-center justify-center gap-1.5 relative min-w-0 w-full overflow-hidden ${
                   coopSelected
                     ? 'opacity-100 ring-2 ring-[#1B1916] ring-offset-2 ring-offset-[#F6F2E7]'
                     : controlsDisabled
@@ -351,11 +351,11 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
                     <Check className="w-3 h-3 lg:w-3.5 lg:h-3.5 stroke-[3]" />
                   </span>
                 )}
-                <Handshake className="w-6 h-6 lg:w-8 lg:h-8" strokeWidth={2.25} aria-hidden="true" />
-                <span className="font-display text-base sm:text-lg lg:text-2xl font-bold tracking-wide leading-none">
+                <Handshake className="w-6 h-6 lg:w-8 lg:h-8 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                <span className="font-display text-[15px] sm:text-lg lg:text-xl xl:text-2xl font-bold tracking-wide leading-tight max-w-full break-words text-center">
                   {t.cooperateBtn}
                 </span>
-                <span className="text-[11px] lg:text-sm font-semibold text-white/95 leading-tight text-center">
+                <span className="text-[11px] lg:text-sm font-semibold text-white/95 leading-tight text-center max-w-full break-words">
                   {coopSelected ? t.choiceLocked : t.coopHint}
                 </span>
               </button>
@@ -366,7 +366,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
                 disabled={controlsDisabled}
                 aria-pressed={betraySelected}
                 onClick={() => onMove('B')}
-                className={`play-btn bg-[#C92532] text-white py-3.5 sm:py-4 lg:py-6 px-3 lg:px-5 flex flex-col items-center justify-center gap-1.5 relative ${
+                className={`play-btn bg-[#C92532] text-white py-3.5 sm:py-4 lg:py-6 px-2.5 sm:px-3 lg:px-5 flex flex-col items-center justify-center gap-1.5 relative min-w-0 w-full overflow-hidden ${
                   betraySelected
                     ? 'opacity-100 ring-2 ring-[#1B1916] ring-offset-2 ring-offset-[#F6F2E7]'
                     : controlsDisabled
@@ -379,11 +379,11 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
                     <Check className="w-3 h-3 lg:w-3.5 lg:h-3.5 stroke-[3]" />
                   </span>
                 )}
-                <HeartCrack className="w-6 h-6 lg:w-8 lg:h-8" strokeWidth={2.25} aria-hidden="true" />
-                <span className="font-display text-base sm:text-lg lg:text-2xl font-bold tracking-wide leading-none">
+                <HeartCrack className="w-6 h-6 lg:w-8 lg:h-8 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                <span className="font-display text-[15px] sm:text-lg lg:text-xl xl:text-2xl font-bold tracking-wide leading-tight max-w-full break-words text-center">
                   {t.betrayBtn}
                 </span>
-                <span className="text-[11px] lg:text-sm font-semibold text-white/95 leading-tight text-center">
+                <span className="text-[11px] lg:text-sm font-semibold text-white/95 leading-tight text-center max-w-full break-words">
                   {betraySelected ? t.choiceLocked : t.betrayHint}
                 </span>
               </button>
@@ -392,8 +392,8 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
         </div>
 
         {/* RIGHT: Payoff Matrix + History Strip */}
-        <div className="flex flex-col gap-4 lg:gap-5">
-          <div className="surface-card p-3.5 lg:p-6 bg-[#FFFDF8]">
+        <div className="flex flex-col gap-4 lg:gap-5 min-w-0">
+          <div className="surface-card p-3.5 lg:p-6 bg-[#FFFDF8] min-w-0 w-full max-w-full">
             <div className="flex items-center justify-between gap-2 mb-3 px-0.5">
               <div className="flex items-center gap-1.5 lg:gap-2">
                 <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#544E46]">{t.pointsLabel}</span>
@@ -449,7 +449,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
           </div>
 
           {/* History Strip (Bug 1 fix: no duplicate current-round column during reveal) */}
-          <div className="surface-card bg-[#FFFDF8] overflow-hidden">
+          <div className="surface-card bg-[#FFFDF8] overflow-hidden min-w-0 w-full max-w-full">
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#EDE6D6] bg-[#FAF6EC]">
               <span className="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#544E46]">{t.matchHistory}</span>
               <div className="flex items-center gap-3 text-[11px] lg:text-xs font-bold text-[#544E46]">
@@ -468,14 +468,14 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({
               </div>
             </div>
 
-            <div className="flex items-stretch">
+            <div className="flex items-stretch min-w-0 w-full">
               <div className="shrink-0 w-[60px] lg:w-[76px] bg-[#FAF6EC] border-r border-[#DDD4C2] flex flex-col text-[10px] lg:text-[11px] font-mono-num font-bold uppercase select-none">
                 <div className="h-7 lg:h-8 flex items-center justify-center border-b border-[#EDE6D6] text-[#544E46]">{t.rowRound}</div>
                 <div className="h-8 lg:h-9 flex items-center justify-center border-b border-[#F0E9DA] bg-[#E5EFF7]/70">{t.you}</div>
                 <div className="h-8 lg:h-9 flex items-center justify-center border-b border-[#F0E9DA] bg-[#EFE7D8]/70">{t.them}</div>
                 <div className="h-7 lg:h-8 flex items-center justify-center text-[#7A5600] bg-[#FDF5CC]/70">{t.rowYours}</div>
               </div>
-              <div ref={stripRef} className="flex items-stretch overflow-x-auto no-scrollbar flex-1 scroll-smooth">
+              <div ref={stripRef} className="flex items-stretch overflow-x-auto no-scrollbar flex-1 min-w-0 scroll-smooth">
                 {match.history.map((h) => (
                   <div key={h.round} className="shrink-0 w-10 lg:w-12 border-r border-[#F0E9DA] flex flex-col font-mono-num text-xs lg:text-[13px] font-bold">
                     <div className="h-7 lg:h-8 flex items-center justify-center border-b border-[#EDE6D6] text-[#544E46]">{h.round}</div>
