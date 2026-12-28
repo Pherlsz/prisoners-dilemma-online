@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import http from 'http';
 import path from 'path';
 import fs from 'fs';
@@ -89,6 +90,7 @@ app.use((_req, res, next) => {
   }
   next();
 });
+app.use(compression());
 app.use(express.json({ limit: '64kb' }));
 
 const EXTRA_WS_ORIGINS = new Set(
@@ -3520,12 +3522,26 @@ if (fs.existsSync(distDir)) {
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
           res.setHeader('Cache-Control', 'no-cache');
-        } else if (filePath.includes('/assets/mascots/')) {
-          res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
-        } else if (filePath.includes('/assets/')) {
+        } else if (
+          filePath.includes('/fonts/') ||
+          filePath.endsWith('.woff2') ||
+          filePath.includes('/assets/mascots/') ||
+          filePath.includes('/assets/')
+        ) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else if (filePath.endsWith('.png') || filePath.endsWith('.webp')) {
-          res.setHeader('Cache-Control', 'public, max-age=86400');
+        } else if (
+          filePath.endsWith('.png') ||
+          filePath.endsWith('.webp') ||
+          filePath.endsWith('.svg') ||
+          filePath.endsWith('.ico')
+        ) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000');
+        } else if (
+          filePath.endsWith('llms.txt') ||
+          filePath.endsWith('robots.txt') ||
+          filePath.endsWith('sitemap.xml')
+        ) {
+          res.setHeader('Cache-Control', 'public, max-age=3600');
         }
       }
     })

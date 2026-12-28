@@ -31,11 +31,17 @@ Players can launch an optional unranked campaign of **4, 6, or 10 matches** agai
 ## Fair Ranking
 The leaderboard ranks registered players using a Bayesian-smoothed coins-per-round score (`(coins + 2.0 * 20) / (rounds + 20)`) alongside exact career average (`coins / rounds`), preventing lucky short streaks from skewing the top while never penalizing players who play more rounds.
 
-## Privacy by Design (LGPD / GDPR / ECA Digital)
-- Optional behavioral analytics and cross-match carryover are **OFF by default** and require explicit opt-in inside the Privacy modal.
-- No IP addresses, raw User-Agent strings, GPS coordinates, or device fingerprints are stored in the application database.
-- Country is derived strictly from CDN/proxy headers (or `UN`); no timezone/locale inference is used for geographic region.
+## Privacy by Design (Cookie-Less Analytics)
+- No cookies, no `localStorage` behavioral tracking, and no third-party advertising or font requests (fonts are self-hosted `.woff2`).
+- No raw IP addresses, raw User-Agent strings, GPS coordinates, or device fingerprints are stored in the application database.
+- Country and continent are derived in volatile RAM via offline GeoIP lookup (or CDN headers), and only coarse OS/browser family labels are retained alongside aggregated gameplay statistics.
 - Authenticated users can delete their profile, handle, and ghost record directly via `DELETE /api/profile`.
 
 ## Sharing
 Completed ranked matches generate a vertical `1080×1920` Stories PNG card with both mascots reacting, exact final score, move sequence, and no opponent spoiler by default.
+
+## Key Links
+- [Play Prisoner's Dilemma Online](https://prisonersdilemma.cloud.run/): Launch a real-time match or open the 20-bot Strategy Lab.
+- [Terms & Privacy](https://prisonersdilemma.cloud.run/terms): Concise rules, cookie-less privacy summary, and account deletion details.
+- [Sitemap](https://prisonersdilemma.cloud.run/sitemap.xml): XML sitemap of public pages.
+- [Source Code (GitHub)](https://github.com/Pherlsz/prisoners-dilemma-online): Public repository with full game engine, bot library, and documentation.
