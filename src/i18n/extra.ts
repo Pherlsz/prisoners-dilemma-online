@@ -29,28 +29,9 @@ export interface ExtraTranslations {
   labContextsHeading: string;
   privacyBtn: string;
   privacyTitle: string;
-  privacyIntro: string;
-  privacyTabPrivacy: string;
-  privacyTabTerms: string;
-  privacyLegalBasisTitle: string;
-  privacyLegalBasisBody: string;
-  privacyEssentialTitle: string;
-  privacyEssentialBody: string;
-  privacyOptionalTitle: string;
-  privacyOptionalBody: string;
-  privacyToggleLabel: string;
-  privacyMinorsTitle: string;
-  privacyMinorsBody: string;
-  privacyRightsTitle: string;
-  privacyRightsBody: string;
-  termsNatureTitle: string;
-  termsNatureBody: string;
-  termsOpponentsTitle: string;
-  termsOpponentsBody: string;
-  termsConductTitle: string;
-  termsConductBody: string;
-  termsLiabilityTitle: string;
-  termsLiabilityBody: string;
+  termsBasicGame: string;
+  termsBasicPrivacy: string;
+  termsBasicAccount: string;
   termsUpdatedNote: string;
   deleteAccountBtn: string;
   deleteAccountConfirm: string;
@@ -59,11 +40,6 @@ export interface ExtraTranslations {
   retryBtn: string;
   gameOverFallbackNotice: string;
   backToGame: string;
-  consentPromptTitle: string;
-  consentPromptBody: string;
-  consentAcceptBtn: string;
-  consentDismissBtn: string;
-  consentViewTerms: string;
 }
 
 export const BOT_OPPONENTS_EN: Record<string, { name: string; desc: string }> = {
@@ -154,28 +130,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: 'Oportunidades por contexto',
     privacyBtn: 'Privacidade & Termos',
     privacyTitle: 'Termos e Privacidade',
-    privacyIntro: 'Um jogo gratuito e simples de teoria dos jogos — sem chat, sem anúncios, sem compras e sem pegadinhas.',
-    privacyTabPrivacy: 'Privacidade',
-    privacyTabTerms: 'Termos',
-    privacyLegalBasisTitle: 'Bases legais',
-    privacyLegalBasisBody: 'Dados mínimos para rodar a partida; analytics opcionais só com seu OK.',
-    privacyEssentialTitle: 'Seus dados e sua conta',
-    privacyEssentialBody: 'Você pode jogar sem conta. Não salvamos IP, GPS nem impressão digital do dispositivo no banco do jogo.',
-    privacyOptionalTitle: 'Estatísticas anônimas (sem cookies)',
-    privacyOptionalBody: 'Coletamos apenas métricas agregadas sem cookies nem armazenamento de rastreamento: país e continente derivados na conexão (o IP é descartado imediatamente), tipo amplo de aparelho, sistema/navegador genérico, hora local e eventos básicos do jogo.',
-    privacyToggleLabel: 'Permitir analytics anônimos',
-    privacyMinorsTitle: 'Menores de idade',
-    privacyMinorsBody: 'Sem chat, sem anúncios e sem compras. Login opcional para menores de 16 anos requer permissão de responsável.',
-    privacyRightsTitle: 'Exclusão em 1 clique',
-    privacyRightsBody: 'O login Google é opcional (só para o ranking; menores de 16 anos devem usar com responsável) e você pode excluir sua conta e dados quando quiser no menu da conta.',
-    termsNatureTitle: 'Como o jogo funciona',
-    termsNatureBody: 'Experimento gratuito e recreativo com moedas 100% fictícias (sem valor real, apostas ou loot boxes).',
-    termsOpponentsTitle: 'Adversários',
-    termsOpponentsBody: 'No modo ranqueado você pode enfrentar outro cliente externo (não verificamos se é humano ou automação), um padrão anônimo ou um bot clássico.',
-    termsConductTitle: 'Convivência e disponibilidade',
-    termsConductBody: 'Não abuse da API, não manipule o ranking e não use @handles ofensivos.',
-    termsLiabilityTitle: 'Disponibilidade',
-    termsLiabilityBody: 'O site é gratuito e pode passar por manutenção ou mudanças sem aviso prévio.',
+    termsBasicGame: 'Experimento gratuito com moedas fictícias; adversários podem ser outros jogadores ou bots.',
+    termsBasicPrivacy: 'Sem cookies, anúncios ou IP salvo. Coletamos apenas estatísticas anônimas agregadas (país, aparelho/navegador e jogadas).',
+    termsBasicAccount: 'Login com Google é opcional (só para o ranking) e pode ser excluído a qualquer momento no menu da conta.',
     termsUpdatedNote: 'Atualizado em 27/12/2026',
     deleteAccountBtn: 'Excluir conta e dados',
     deleteAccountConfirm: 'Confirmar exclusão permanente',
@@ -183,12 +140,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconectando à partida...',
     retryBtn: 'Tentar novamente',
     gameOverFallbackNotice: 'Não foi possível carregar os gráficos da tela final, mas seu resultado oficial está salvo abaixo.',
-    backToGame: 'Voltar ao jogo',
-    consentPromptTitle: 'Ajudar com analytics anônimos?',
-    consentPromptBody: 'Usamos só dados gerais (tipo de aparelho e hora local) para estudar o jogo. Sem IP, anúncios ou cookies.',
-    consentAcceptBtn: 'Autorizar',
-    consentDismissBtn: 'Não mostrar novamente',
-    consentViewTerms: 'Ver termos'
+    backToGame: 'Voltar ao jogo'
   },
   en: {
     pageTitle: "Prisoner's Dilemma Online — Can You Trust a Stranger?",
@@ -219,28 +171,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: 'Opportunities by context',
     privacyBtn: 'Privacy & Terms',
     privacyTitle: 'Terms & Privacy',
-    privacyIntro: 'A simple, free game-theory experiment — no chat, no ads, no purchases, and no catches.',
-    privacyTabPrivacy: 'Privacy',
-    privacyTabTerms: 'Terms',
-    privacyLegalBasisTitle: 'Legal basis',
-    privacyLegalBasisBody: 'Minimal data to run the match; optional analytics only with your opt-in.',
-    privacyEssentialTitle: 'Your data & account',
-    privacyEssentialBody: 'You can play without an account. We never store IP addresses, GPS, or device fingerprints in the app database.',
-    privacyOptionalTitle: 'Anonymous statistics (cookie-less)',
-    privacyOptionalBody: 'We collect only aggregate, cookie-less metrics with zero tracking storage: country/continent derived transiently on connect (IP discarded immediately), coarse device/OS/browser type, local hour, and basic funnel events.',
-    privacyToggleLabel: 'Allow anonymous analytics',
-    privacyMinorsTitle: 'Minors',
-    privacyMinorsBody: 'No chat, ads, or purchases. Optional Google sign-in for under-16s requires guardian permission.',
-    privacyRightsTitle: '1-click deletion',
-    privacyRightsBody: 'Google sign-in is optional (leaderboard only; under-16s with guardian permission), and you can delete your account and data anytime in the Account menu.',
-    termsNatureTitle: 'How the game works',
-    termsNatureBody: 'Free educational game with fictional coins only (no real money, wagering, or loot boxes).',
-    termsOpponentsTitle: 'Opponents',
-    termsOpponentsBody: 'In ranked play you may face another external client (unverified as human or automation), an anonymous pattern, or a classic bot.',
-    termsConductTitle: 'Fair play & availability',
-    termsConductBody: 'Please don’t abuse the API, manipulate rankings, or pick offensive @handles.',
-    termsLiabilityTitle: 'Availability',
-    termsLiabilityBody: 'Provided free "as is" and may change or undergo maintenance anytime.',
+    termsBasicGame: 'Free experiment with fictional coins only; opponents may be other live clients or classic bots.',
+    termsBasicPrivacy: 'No cookies, ads, or stored IPs. We only collect anonymous aggregate stats (country, device/browser type, and moves).',
+    termsBasicAccount: 'Google sign-in is optional (leaderboard only) and can be deleted anytime from the Account menu.',
     termsUpdatedNote: 'Updated Dec 27, 2026',
     deleteAccountBtn: 'Delete account & data',
     deleteAccountConfirm: 'Confirm permanent deletion',
@@ -248,12 +181,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconnecting to match...',
     retryBtn: 'Retry',
     gameOverFallbackNotice: 'The full result screen failed to load, but your authoritative server score is shown below.',
-    backToGame: 'Back to game',
-    consentPromptTitle: 'Allow anonymous analytics?',
-    consentPromptBody: 'We only collect coarse info (device type and local hour) to study gameplay. No IP, ads, or cookies.',
-    consentAcceptBtn: 'Allow',
-    consentDismissBtn: "Don't show again",
-    consentViewTerms: 'Read terms'
+    backToGame: 'Back to game'
   },
   es: {
     pageTitle: 'Dilema del Prisionero Online — ¿Confiarías en un desconocido?',
@@ -284,28 +212,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: 'Contextos',
     privacyBtn: 'Privacidad y Términos',
     privacyTitle: 'Términos y Privacidad',
-    privacyIntro: 'Un experimento gratuito de teoría de juegos — sin chat, sin anuncios y sin compras.',
-    privacyTabPrivacy: 'Privacidad',
-    privacyTabTerms: 'Términos',
-    privacyLegalBasisTitle: 'Base legal',
-    privacyLegalBasisBody: 'Datos mínimos para jugar; analítica opcional solo con tu permiso.',
-    privacyEssentialTitle: 'Tus datos y tu cuenta',
-    privacyEssentialBody: 'Puedes jugar sin cuenta. No guardamos IP, GPS ni huella del dispositivo en la base de la app.',
-    privacyOptionalTitle: 'Estadísticas anónimas (sin cookies)',
-    privacyOptionalBody: 'Solo métricas agregadas sin cookies ni rastreo: país/continente derivado en la conexión (IP descartada al instante), dispositivo/SO/navegador genérico, hora local y eventos básicos.',
-    privacyToggleLabel: 'Permitir analítica anónima',
-    privacyMinorsTitle: 'Menores',
-    privacyMinorsBody: 'Sin chat ni anuncios. Menores de 16 años solo con permiso de su responsable.',
-    privacyRightsTitle: 'Eliminación fácil',
-    privacyRightsBody: 'El acceso con Google es opcional (solo ranking; menores de 16 con responsable) y puedes borrar tu cuenta y datos cuando quieras.',
-    termsNatureTitle: 'Cómo funciona',
-    termsNatureBody: 'Juego gratuito y recreativo con monedas ficticias (sin dinero real ni loot boxes).',
-    termsOpponentsTitle: 'Oponentes',
-    termsOpponentsBody: 'Puedes enfrentar otro cliente externo (no verificado), un patrón anónimo o un bot clásico.',
-    termsConductTitle: 'Buen uso y disponibilidad',
-    termsConductBody: 'No abuses de la API, no manipules el ranking ni uses @handles ofensivos.',
-    termsLiabilityTitle: 'Disponibilidad',
-    termsLiabilityBody: 'Servicio gratuito "tal cual", sujeto a cambios o mantenimiento.',
+    termsBasicGame: 'Experimento gratuito con monedas ficticias; tus rivales pueden ser otros clientes o bots.',
+    termsBasicPrivacy: 'Sin cookies, anuncios ni IP guardada. Solo recopilamos estadísticas anónimas agregadas (país, dispositivo/navegador y jugadas).',
+    termsBasicAccount: 'El inicio de sesión con Google es opcional (solo ranking) y puedes borrar tu cuenta cuando quieras desde el menú.',
     termsUpdatedNote: 'Actualizado: 27/12/2026',
     deleteAccountBtn: 'Eliminar cuenta y datos',
     deleteAccountConfirm: 'Confirmar eliminación',
@@ -313,12 +222,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconectando...',
     retryBtn: 'Reintentar',
     gameOverFallbackNotice: 'No se pudo cargar la pantalla completa, pero tu resultado oficial está abajo.',
-    backToGame: 'Volver al juego',
-    consentPromptTitle: '¿Permitir analítica anónima?',
-    consentPromptBody: 'Solo datos generales (dispositivo y hora local) para estudiar el juego. Sin IP, anuncios ni cookies.',
-    consentAcceptBtn: 'Autorizar',
-    consentDismissBtn: 'No mostrar de nuevo',
-    consentViewTerms: 'Ver términos'
+    backToGame: 'Volver al juego'
   },
   fr: {
     pageTitle: 'Dilemme du Prisonnier Online — Faites-vous confiance à un inconnu ?',
@@ -349,28 +253,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: 'Contextes',
     privacyBtn: 'Confidentialité & Conditions',
     privacyTitle: 'Conditions et Confidentialité',
-    privacyIntro: 'Un jeu gratuit de théorie des jeux — sans chat, sans pub et sans achats.',
-    privacyTabPrivacy: 'Confidentialité',
-    privacyTabTerms: 'Conditions',
-    privacyLegalBasisTitle: 'Base légale',
-    privacyLegalBasisBody: 'Données minimales pour jouer ; analyse optionnelle uniquement avec votre accord.',
-    privacyEssentialTitle: 'Vos données et votre compte',
-    privacyEssentialBody: 'Vous pouvez jouer sans compte. Aucune IP, GPS ni empreinte stockée dans la base de l’app.',
-    privacyOptionalTitle: 'Statistiques anonymes (sans cookies)',
-    privacyOptionalBody: 'Mesures agrégées uniquement, sans cookies ni suivi : pays/continent déduit à la connexion (IP immédiatement supprimée), appareil/OS/navigateur générique, heure locale et événements de base.',
-    privacyToggleLabel: 'Autoriser l’analyse anonyme',
-    privacyMinorsTitle: 'Mineurs',
-    privacyMinorsBody: 'Sans chat ni pub. Compte optionnel des moins de 16 ans avec accord parental.',
-    privacyRightsTitle: 'Suppression facile',
-    privacyRightsBody: 'Connexion Google optionnelle (classement ; moins de 16 ans avec accord parental) et suppression possible à tout moment.',
-    termsNatureTitle: 'Comment ça marche',
-    termsNatureBody: 'Jeu gratuit et récréatif avec pièces fictives uniquement (aucune valeur réelle ni loot boxes).',
-    termsOpponentsTitle: 'Adversaires',
-    termsOpponentsBody: 'Clients externes non vérifiés, modèles statistiques anonymes ou bots classiques.',
-    termsConductTitle: 'Fair-play et disponibilité',
-    termsConductBody: 'Pas d’abus d’API, de manipulation ni de @handles offensants.',
-    termsLiabilityTitle: 'Disponibilité',
-    termsLiabilityBody: 'Service gratuit fourni en l’état, susceptible d’évoluer.',
+    termsBasicGame: 'Expérience gratuite à pièces fictives ; vos adversaires peuvent être d’autres clients ou des bots.',
+    termsBasicPrivacy: 'Sans cookies, pub ni IP stockée. Seules des statistiques anonymes agrégées sont collectées (pays, appareil/navigateur et coups).',
+    termsBasicAccount: 'La connexion Google est optionnelle (classement uniquement) et supprimable à tout moment depuis le menu du compte.',
     termsUpdatedNote: 'Mis à jour le 27/12/2026',
     deleteAccountBtn: 'Supprimer le compte',
     deleteAccountConfirm: 'Confirmer la suppression',
@@ -378,12 +263,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconnexion...',
     retryBtn: 'Réessayer',
     gameOverFallbackNotice: 'Écran complet indisponible, voici votre score officiel.',
-    backToGame: 'Retour au jeu',
-    consentPromptTitle: 'Autoriser l’analyse anonyme ?',
-    consentPromptBody: 'Seulement des infos générales (appareil et heure locale) pour étudier le jeu. Sans IP, pub ni cookies.',
-    consentAcceptBtn: 'Autoriser',
-    consentDismissBtn: 'Ne plus afficher',
-    consentViewTerms: 'Voir conditions'
+    backToGame: 'Retour au jeu'
   },
   de: {
     pageTitle: 'Gefangenendilemma Online — Vertraut man einem Fremden?',
@@ -414,28 +294,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: 'Kontexte',
     privacyBtn: 'Datenschutz & Bedingungen',
     privacyTitle: 'Bedingungen & Datenschutz',
-    privacyIntro: 'Ein einfaches, kostenloses Spieltheorie-Experiment — ohne Chat, Werbung oder Käufe.',
-    privacyTabPrivacy: 'Datenschutz',
-    privacyTabTerms: 'Bedingungen',
-    privacyLegalBasisTitle: 'Rechtsgrundlage',
-    privacyLegalBasisBody: 'Nur nötige Spieldaten; optionale Analyse nur mit Zustimmung.',
-    privacyEssentialTitle: 'Deine Daten & Konto',
-    privacyEssentialBody: 'Spielen ohne Konto möglich. Keine IP, GPS oder Fingerprints in der App-Datenbank.',
-    privacyOptionalTitle: 'Anonyme Statistiken (ohne Cookies)',
-    privacyOptionalBody: 'Nur aggregierte Metriken ohne Cookies oder Tracking: Land/Kontinent flüchtig beim Verbinden ermittelt (IP sofort verworfen), grober Gerätetyp/OS/Browser, Ortszeit und Basis-Events.',
-    privacyToggleLabel: 'Anonyme Analyse erlauben',
-    privacyMinorsTitle: 'Jugendschutz',
-    privacyMinorsBody: 'Kein Chat, keine Werbung. Unter 16 Jahren nur mit elterlicher Zustimmung.',
-    privacyRightsTitle: 'Einfach löschbar',
-    privacyRightsBody: 'Google-Login ist optional (nur Rangliste; unter 16 mit Eltern) und jederzeit im Menü löschbar.',
-    termsNatureTitle: 'So funktioniert das Spiel',
-    termsNatureBody: 'Kostenloses Spiel mit rein fiktiven Münzen (kein echtes Geld, keine Lootboxen).',
-    termsOpponentsTitle: 'Gegner',
-    termsOpponentsBody: 'Ungeprüfte externe Clients, anonyme statistische Muster oder klassische Bots.',
-    termsConductTitle: 'Fairplay & Verfügbarkeit',
-    termsConductBody: 'Kein API-Missbrauch, keine Manipulation, keine beleidigenden @handles.',
-    termsLiabilityTitle: 'Verfügbarkeit',
-    termsLiabilityBody: 'Kostenlos und ohne Gewähr, Änderungen jederzeit möglich.',
+    termsBasicGame: 'Kostenloses Experiment mit fiktiven Münzen; Gegner können andere Clients oder Bots sein.',
+    termsBasicPrivacy: 'Keine Cookies, keine Werbung, keine gespeicherte IP. Nur anonyme aggregierte Statistiken (Land, Gerät/Browser und Züge).',
+    termsBasicAccount: 'Google-Login ist optional (nur Rangliste) und jederzeit im Kontomenü löschbar.',
     termsUpdatedNote: 'Stand: 27.12.2026',
     deleteAccountBtn: 'Konto löschen',
     deleteAccountConfirm: 'Löschen bestätigen',
@@ -443,12 +304,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Verbindung wird wiederhergestellt...',
     retryBtn: 'Erneut versuchen',
     gameOverFallbackNotice: 'Vollansicht fehlgeschlagen — dein offizielles Ergebnis steht unten.',
-    backToGame: 'Zurück zum Spiel',
-    consentPromptTitle: 'Anonyme Analyse erlauben?',
-    consentPromptBody: 'Nur grobe Infos (Gerätetyp und Ortszeit) für Spielstudien. Ohne IP, Werbung oder Cookies.',
-    consentAcceptBtn: 'Erlauben',
-    consentDismissBtn: 'Nicht mehr zeigen',
-    consentViewTerms: 'Bedingungen lesen'
+    backToGame: 'Zurück zum Spiel'
   },
   ja: {
     pageTitle: "Prisoner's Dilemma Online — 相手を信じられますか？",
@@ -479,28 +335,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: '状況別回数',
     privacyBtn: 'プライバシー・規約',
     privacyTitle: '利用規約とプライバシー',
-    privacyIntro: 'チャット・広告・課金なしのシンプルな無料ゲーム理論実験です。',
-    privacyTabPrivacy: 'プライバシー',
-    privacyTabTerms: '利用規約',
-    privacyLegalBasisTitle: '法的根拠',
-    privacyLegalBasisBody: '最小限のデータのみ処理。任意分析は同意時のみ送信します。',
-    privacyEssentialTitle: 'データとアカウント',
-    privacyEssentialBody: 'ログイン不要で遊べます。アプリDBにIP・GPS・端末指紋は保存しません。',
-    privacyOptionalTitle: '匿名統計（Cookieなし）',
-    privacyOptionalBody: 'Cookieや追跡ストレージを使わず集計指標のみ収集します（接続時に国/大陸を判定しIPは即時破棄、端末種別・OS・ブラウザ、現地時間、基本イベント）。',
-    privacyToggleLabel: '匿名分析を許可する',
-    privacyMinorsTitle: '未成年保護',
-    privacyMinorsBody: 'チャット・広告なし。16歳未満のアカウント利用は保護者の同意が必要です。',
-    privacyRightsTitle: 'いつでも削除可能',
-    privacyRightsBody: 'Googleログインは任意（16歳未満は保護者同意が必要）で、メニューからいつでも削除できます。',
-    termsNatureTitle: 'ゲームの仕組み',
-    termsNatureBody: '架空コインのみを使った無料の教育・娯楽実験です。',
-    termsOpponentsTitle: '対戦相手',
-    termsOpponentsBody: '未確認の外部クライアント、匿名統計パターン、またはクラシックボットと対戦します。',
-    termsConductTitle: 'マナーと提供条件',
-    termsConductBody: 'APIの乱用、ランキング操作、不適切なハンドルは禁止です。',
-    termsLiabilityTitle: '提供条件',
-    termsLiabilityBody: '現状有姿で提供され、予告なく変更される場合があります。',
+    termsBasicGame: '架空コインのみの無料実験です。対戦相手は他のクライアントまたはボットの場合があります。',
+    termsBasicPrivacy: 'Cookie・広告・IP保存なし。国、端末/ブラウザ種別、プレイ履歴の匿名集計統計のみ収集します。',
+    termsBasicAccount: 'Googleログインは任意（ランキング用）で、アカウントメニューからいつでも削除できます。',
     termsUpdatedNote: '更新: 2026-12-27',
     deleteAccountBtn: 'アカウント削除',
     deleteAccountConfirm: '削除を確定',
@@ -508,12 +345,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: '再接続中...',
     retryBtn: '再試行',
     gameOverFallbackNotice: '画面の読み込みに失敗しましたが、確定スコアは以下に保存されています。',
-    backToGame: 'ゲームに戻る',
-    consentPromptTitle: '匿名分析を許可しますか？',
-    consentPromptBody: '端末種別や現地時間などの大まかな統計のみ利用します。IP・広告・Cookieなし。',
-    consentAcceptBtn: '許可する',
-    consentDismissBtn: '今後は表示しない',
-    consentViewTerms: '規約を見る'
+    backToGame: 'ゲームに戻る'
   },
   ko: {
     pageTitle: "Prisoner's Dilemma Online — 낯선 상대를 믿을 수 있을까요?",
@@ -544,28 +376,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: '상황별 횟수',
     privacyBtn: '개인정보·약관',
     privacyTitle: '약관 및 개인정보',
-    privacyIntro: '채팅·광고·결제가 없는 간단한 무료 게임이론 실험입니다.',
-    privacyTabPrivacy: '개인정보',
-    privacyTabTerms: '이용약관',
-    privacyLegalBasisTitle: '법적 근거',
-    privacyLegalBasisBody: '최소한의 데이터만 사용하며, 선택 분석은 동의 시에만 수집됩니다.',
-    privacyEssentialTitle: '데이터 및 계정',
-    privacyEssentialBody: '로그인 없이 플레이 가능합니다. 앱 DB에 IP·GPS·기기 지문을 저장하지 않습니다.',
-    privacyOptionalTitle: '익명 통계 (쿠키 없음)',
-    privacyOptionalBody: '쿠키나 추적 저장소 없이 집계 지표만 수집합니다(연결 시 국가/대륙 판별 후 IP 즉시 폐기, 기기·OS·브라우저 유형, 현지 시각, 기본 이벤트).',
-    privacyToggleLabel: '익명 분석 허용',
-    privacyMinorsTitle: '미성년자 보호',
-    privacyMinorsBody: '채팅·광고 없음. 16세 미만 선택 계정은 보호자 동의가 필요합니다.',
-    privacyRightsTitle: '언제든 삭제',
-    privacyRightsBody: 'Google 로그인은 선택 사항(16세 미만은 보호자 동의)이며 메뉴에서 언제든 삭제할 수 있습니다.',
-    termsNatureTitle: '게임 방식',
-    termsNatureBody: '가상 코인만 사용하는 무료 교육·오락 실험입니다.',
-    termsOpponentsTitle: '상대방',
-    termsOpponentsBody: '미확인 외부 클라이언트, 익명 통계 패턴 또는 클래식 봇과 대결합니다.',
-    termsConductTitle: '매너 및 제공 조건',
-    termsConductBody: 'API 악용, 랭킹 조작, 불쾌한 @handle 사용을 금합니다.',
-    termsLiabilityTitle: '제공 조건',
-    termsLiabilityBody: '현 상태 그대로 무료 제공되며 변경될 수 있습니다.',
+    termsBasicGame: '가상 코인만 사용하는 무료 실험입니다. 상대는 다른 클라이언트 또는 봇일 수 있습니다.',
+    termsBasicPrivacy: '쿠키·광고·IP 저장 없음. 국가, 기기/브라우저 유형, 플레이 기록의 익명 집계 통계만 수집합니다.',
+    termsBasicAccount: 'Google 로그인은 선택 사항(랭킹용)이며 계정 메뉴에서 언제든 삭제할 수 있습니다.',
     termsUpdatedNote: '업데이트: 2026-12-27',
     deleteAccountBtn: '계정 삭제',
     deleteAccountConfirm: '영구 삭제 확인',
@@ -573,12 +386,7 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: '재연결 중...',
     retryBtn: '다시 시도',
     gameOverFallbackNotice: '결과 화면을 불러오지 못했지만 서버 점수는 아래에 표시됩니다.',
-    backToGame: '게임으로 돌아가기',
-    consentPromptTitle: '익명 분석을 허용할까요?',
-    consentPromptBody: '기기 유형·현지 시각 등 일반 통계만 사용합니다. IP·광고·쿠키 없음.',
-    consentAcceptBtn: '허용',
-    consentDismissBtn: '다시 표시 안 함',
-    consentViewTerms: '약관 보기'
+    backToGame: '게임으로 돌아가기'
   },
   zh: {
     pageTitle: "Prisoner's Dilemma Online — 你能信任陌生人吗？",
@@ -609,28 +417,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     labContextsHeading: '情境次数',
     privacyBtn: '隐私与条款',
     privacyTitle: '条款与隐私',
-    privacyIntro: '一个简单的免费博弈论实验——无聊天、无广告、无内购。',
-    privacyTabPrivacy: '隐私',
-    privacyTabTerms: '条款',
-    privacyLegalBasisTitle: '法律依据',
-    privacyLegalBasisBody: '仅处理运行所需的最小数据；可选统计需经你同意。',
-    privacyEssentialTitle: '数据与账号',
-    privacyEssentialBody: '无需登录即可游玩。应用数据库不存储 IP、GPS 或设备指纹。',
-    privacyOptionalTitle: '匿名统计（无 Cookie）',
-    privacyOptionalBody: '仅收集无 Cookie、无跨站追踪的汇总指标：连接时即时解析国家/大洲（IP 立即丢弃）、设备/系统/浏览器类型、当地时间和基础事件。',
-    privacyToggleLabel: '允许匿名统计',
-    privacyMinorsTitle: '未成年人保护',
-    privacyMinorsBody: '无聊天或广告。16 岁以下可选账号须获监护人同意。',
-    privacyRightsTitle: '一键删除',
-    privacyRightsBody: 'Google 登录完全可选（16 岁以下需监护人同意），可在账号菜单随时删除。',
-    termsNatureTitle: '游戏方式',
-    termsNatureBody: '纯免费娱乐与教育实验，仅使用虚拟金币（无赌博或内购）。',
-    termsOpponentsTitle: '对手说明',
-    termsOpponentsBody: '你可能对阵未验证的外部客户端、匿名统计模式或经典机器人。',
-    termsConductTitle: '使用规范',
-    termsConductBody: '请勿滥用接口、操纵榜单或使用冒犯性昵称。',
-    termsLiabilityTitle: '服务说明',
-    termsLiabilityBody: '服务按现状免费提供，可能随时维护或调整。',
+    termsBasicGame: '仅使用虚拟金币的免费实验；对手可能是其他在线玩家或机器人。',
+    termsBasicPrivacy: '无 Cookie、无广告、不保存 IP，仅收集匿名汇总统计（国家、设备/浏览器类型与对局记录）。',
+    termsBasicAccount: 'Google 登录完全可选（仅用于排行榜），随时可在账号菜单中删除账号与数据。',
     termsUpdatedNote: '更新于 2026-12-27',
     deleteAccountBtn: '删除账号与数据',
     deleteAccountConfirm: '确认永久删除',
@@ -638,11 +427,6 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: '正在重新连接...',
     retryBtn: '重试',
     gameOverFallbackNotice: '完整结算页加载失败，但你的服务器官方得分如下。',
-    backToGame: '返回游戏',
-    consentPromptTitle: '允许匿名统计吗？',
-    consentPromptBody: '仅收集设备类型与当地时间等概况用于研究。无 IP、广告或 Cookie。',
-    consentAcceptBtn: '允许',
-    consentDismissBtn: '不再提示',
-    consentViewTerms: '查看条款'
+    backToGame: '返回游戏'
   }
 };
