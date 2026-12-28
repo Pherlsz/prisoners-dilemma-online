@@ -11,6 +11,7 @@
   "dependencies": {
     "express": "^5.1.0",
     "firebase-admin": "^13.4.0",
+    "geoip-country": "^5.0.202612260319",
     "ws": "^8.18.3",
     "zod": "^3.25.0"
   },

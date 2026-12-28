@@ -157,6 +157,39 @@ FROM matches
 WHERE is_qa = 0 AND turing_guess IS NOT NULL
 GROUP BY oponente
 ORDER BY palpites DESC;`
+  },
+  {
+    id: 'os_browser',
+    label: 'OS & Navegador',
+    chart: 'bar',
+    sql: `SELECT
+  COALESCE(p1_os, 'Other') AS os,
+  COALESCE(p1_browser, 'Other') AS navegador,
+  COUNT(*) AS partidas,
+  ROUND(AVG(p1_coop_rate) * 100, 1) AS coop_pct,
+  ROUND(AVG(avg_round_ms) / 1000.0, 2) AS seg_rodada
+FROM matches
+WHERE is_qa = 0 AND p1_is_bot = 0
+GROUP BY os, navegador
+ORDER BY partidas DESC;`
+  },
+  {
+    id: 'carryover',
+    label: 'Carryover Pós-Traição',
+    chart: 'bar',
+    sql: `SELECT
+  CASE
+    WHEN p1_matches_in_session = 0 THEN '1a partida na aba'
+    WHEN p1_prev_betrayed = 1 THEN 'Apos traicao anterior'
+    ELSE 'Apos partida tranquila'
+  END AS contexto_sessao,
+  COUNT(*) AS partidas,
+  ROUND(AVG(p1_coop_rate) * 100, 1) AS coop_pct,
+  ROUND(AVG(p1_avg), 2) AS media_pts
+FROM matches
+WHERE is_qa = 0 AND p1_is_bot = 0 AND p1_matches_in_session IS NOT NULL
+GROUP BY contexto_sessao
+ORDER BY partidas DESC;`
   }
 ];
 

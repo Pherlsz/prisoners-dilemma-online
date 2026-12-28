@@ -3,13 +3,12 @@ import { X, Loader2, Trash2 } from 'lucide-react';
 import type { FirebaseUser } from './firebase';
 import { detectInitialLocale, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
 import { SFX, setSoundEnabled } from './utils/sfx';
-import { getClientContext, recordMatchForSessionCarryover, trackTelemetryEvent, shouldShowConsentPrompt, dismissConsentPrompt, setAnalyticsConsent } from './utils/telemetry';
+import { getClientContext, recordMatchForSessionCarryover, trackTelemetryEvent } from './utils/telemetry';
 import { LobbyScreen } from './components/LobbyScreen';
 import { MatchScreen } from './components/MatchScreen';
 import { ModalDialog } from './components/ModalDialog';
 import { GameOverFallback } from './components/GameOverFallback';
 import { TermsScreen } from './components/TermsScreen';
-import { AnalyticsConsentPrompt } from './components/AnalyticsConsentPrompt';
 import { OpponentAvatar, PlayerAvatar, preloadMascots } from './components/Avatars';
 import { sanitizeHandle, isValidHandleFormat } from '../shared/game-engine.js';
 import type { LeaderboardEntry, MatchActiveState, MatchEndData, Move, PlayerStats } from './types';
@@ -140,7 +139,6 @@ export function App() {
   const [handleStatus, setHandleStatus] = useState<'idle' | 'checking' | 'ok' | 'taken' | 'invalid'>('idle');
   const [handleSuggestions, setHandleSuggestions] = useState<string[]>([]);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
-  const [showConsentPrompt, setShowConsentPrompt] = useState(() => shouldShowConsentPrompt());
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [gameOverRetryKey, setGameOverRetryKey] = useState(0);
@@ -694,23 +692,6 @@ export function App() {
     fetchLeaderboard();
   };
 
-  const handleConsentChange = useCallback(async () => {
-    const ws = wsRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    const context = getClientContext();
-    const user = fbUserRef.current;
-    if (user) {
-      try {
-        const token = await user.getIdToken();
-        ws.send(JSON.stringify({ type: 'auth', idToken: token, locale: localeRef.current, context }));
-        return;
-      } catch {
-        // fall through
-      }
-    }
-    ws.send(JSON.stringify({ type: 'auth', locale: localeRef.current, context }));
-  }, []);
-
   const handleMove = (choice: Move) => {
     SFX.click();
     const currentRound = matchStateRef.current?.round;
@@ -938,17 +919,12 @@ export function App() {
     SFX.click();
     window.history.pushState(null, '', '/');
     setRoute('game');
-    setShowConsentPrompt(shouldShowConsentPrompt());
   };
 
   if (route === 'terms') {
     return (
       <main className="min-h-[100dvh]">
-        <TermsScreen
-          t={t}
-          onBack={closeTerms}
-          onConsentChange={handleConsentChange}
-        />
+        <TermsScreen t={t} onBack={closeTerms} />
       </main>
     );
   }
@@ -1292,29 +1268,6 @@ export function App() {
           </div>
         )}
       </ModalDialog>
-
-      {/* Non-blocking entry popup for optional anonymous analytics */}
-      {route === 'game' && screen === 'lobby' && !mmOpen && showConsentPrompt && (
-        <AnalyticsConsentPrompt
-          t={t}
-          onAccept={() => {
-            SFX.click();
-            setAnalyticsConsent(true);
-            setShowConsentPrompt(false);
-            handleConsentChange();
-          }}
-          onDismiss={() => {
-            SFX.click();
-            dismissConsentPrompt();
-            setShowConsentPrompt(false);
-          }}
-          onCloseSession={() => {
-            SFX.click();
-            setShowConsentPrompt(false);
-          }}
-          onViewTerms={openTerms}
-        />
-      )}
     </main>
   );
 }

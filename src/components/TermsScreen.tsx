@@ -1,31 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ArrowLeft, ShieldCheck, Gamepad2, Lock, Scale, BarChart3 } from 'lucide-react';
-import { hasAnalyticsConsent, setAnalyticsConsent } from '../utils/telemetry';
 import type { Translations } from '../i18n';
 
 interface TermsScreenProps {
   t: Translations;
   onBack: () => void;
-  onConsentChange: (granted: boolean) => void;
 }
 
-export const TermsScreen: React.FC<TermsScreenProps> = ({
-  t,
-  onBack,
-  onConsentChange
-}) => {
-  const [optIn, setOptIn] = useState(false);
-
-  useEffect(() => {
-    setOptIn(hasAnalyticsConsent());
-  }, []);
-
-  const handleToggle = (next: boolean) => {
-    setOptIn(next);
-    setAnalyticsConsent(next);
-    onConsentChange(next);
-  };
-
+export const TermsScreen: React.FC<TermsScreenProps> = ({ t, onBack }) => {
   return (
     <div
       data-testid="terms-screen"
@@ -96,23 +78,13 @@ export const TermsScreen: React.FC<TermsScreenProps> = ({
 
         <section className="ink-card p-4 sm:p-5 bg-[#E6F4EB] border-[#1B1916] flex gap-3.5 items-start">
           <BarChart3 className="w-5 h-5 text-[#1D773F] shrink-0 mt-0.5" strokeWidth={2.25} />
-          <div className="flex flex-col gap-2 min-w-0 flex-1">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
             <h2 className="text-sm sm:text-base font-extrabold text-[#1B1916] m-0">
               {t.privacyOptionalTitle}
             </h2>
             <p className="text-xs sm:text-sm font-medium text-[#1B1916]/85 leading-relaxed m-0">
               {t.privacyOptionalBody}
             </p>
-            <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none text-xs sm:text-sm font-extrabold text-[#1B1916]">
-              <input
-                type="checkbox"
-                data-testid="analytics-optin-checkbox"
-                checked={optIn}
-                onChange={(e) => handleToggle(e.target.checked)}
-                className="w-4 h-4 sm:w-5 sm:h-5 accent-[#1D773F] shrink-0"
-              />
-              <span>{t.privacyToggleLabel}</span>
-            </label>
           </div>
         </section>
       </div>

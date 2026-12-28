@@ -33,7 +33,8 @@ import {
   isQualifiedRankedPattern,
   computeBayesianRankScore
 } from './shared/game-engine.js';
-import { resolveGeoFromTimezone, getTimeBucket } from './shared/geo-tz.js';
+import geoip from 'geoip-country';
+import { resolveGeoFromTimezone, getContinentForCountry, getTimeBucket } from './shared/geo-tz.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -323,6 +324,73 @@ function removeFromQueue(clientId) {
 
 const VALID_DEVICES = new Set(['mobile', 'tablet', 'desktop']);
 const VALID_OS = new Set(['iOS', 'Android', 'Windows', 'macOS', 'Linux', 'Other']);
+const VALID_BROWSERS = new Set(['Edge', 'Chrome', 'Safari', 'Firefox', 'Other']);
+const VALID_INPUTS = new Set(['touch', 'mouse']);
+
+function extractClientIp(req) {
+  const xff = req?.headers?.['x-forwarded-for'];
+  let raw = '';
+  if (typeof xff === 'string' && xff.trim()) {
+    raw = xff.split(',')[0].trim();
+  } else if (typeof req?.socket?.remoteAddress === 'string') {
+    raw = req.socket.remoteAddress.trim();
+  }
+  if (!raw) return null;
+  if (raw.startsWith('::ffff:')) raw = raw.slice(7);
+  return raw;
+}
+
+function resolveRequestCountry(req) {
+  const proxyCandidates = [
+    req?.headers?.['cf-ipcountry'],
+    req?.headers?.['x-appengine-country'],
+    req?.headers?.['x-client-geo-country']
+  ];
+  for (const cand of proxyCandidates) {
+    if (typeof cand === 'string') {
+      const cc = cand.trim().toUpperCase();
+      if (/^[A-Z]{2}$/.test(cc) && cc !== 'XX' && cc !== 'ZZ' && cc !== 'T1') {
+        return { country: cc, continent: getContinentForCountry(cc) };
+      }
+    }
+  }
+  // Volatile RAM lookup only — IP is discarded immediately and never persisted or logged.
+  const ip = extractClientIp(req);
+  if (!ip) return { country: null, continent: null };
+  try {
+    const hit = geoip.lookup(ip);
+    if (hit && typeof hit.country === 'string' && /^[A-Z]{2}$/.test(hit.country)) {
+      return {
+        country: hit.country,
+        continent: hit.continent || getContinentForCountry(hit.country)
+      };
+    }
+  } catch {
+    // ignore malformed/private IP lookup failures
+  }
+  return { country: null, continent: null };
+}
+
+function parseCoarseUserAgent(rawUa) {
+  if (typeof rawUa !== 'string' || !rawUa) {
+    return { osFamily: 'Other', browserFamily: 'Other' };
+  }
+  const ua = rawUa;
+  let osFamily = 'Other';
+  if (/iPhone|iPad|iPod/i.test(ua)) osFamily = 'iOS';
+  else if (/Android/i.test(ua)) osFamily = 'Android';
+  else if (/Windows/i.test(ua)) osFamily = 'Windows';
+  else if (/Macintosh|Mac OS X/i.test(ua)) osFamily = 'macOS';
+  else if (/Linux/i.test(ua)) osFamily = 'Linux';
+
+  let browserFamily = 'Other';
+  if (/Edg\//i.test(ua)) browserFamily = 'Edge';
+  else if (/Firefox\//i.test(ua) || /FxiOS\//i.test(ua)) browserFamily = 'Firefox';
+  else if (/Chrome\//i.test(ua) || /CriOS\//i.test(ua)) browserFamily = 'Chrome';
+  else if (/Safari\//i.test(ua)) browserFamily = 'Safari';
+
+  return { osFamily, browserFamily };
+}
 
 function sanitizeMapKey(raw, fallback = 'unknown', allowDot = false) {
   const re = allowDot ? /[^a-z0-9._-]/g : /[^a-z0-9_-]/g;
@@ -336,31 +404,42 @@ function sanitizeMapKey(raw, fallback = 'unknown', allowDot = false) {
   return cleaned;
 }
 
-function sanitizeClientContext(raw, locale, headerCountry) {
-  if (!raw || typeof raw !== 'object') return null;
-  const geo = resolveGeoFromTimezone(null, locale, headerCountry);
+function sanitizeClientContext(raw, locale, headerCountry, serverMeta = {}) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const geo = resolveGeoFromTimezone(null, locale, headerCountry, serverMeta.continent || null);
 
-  const hrNum = Number(raw.localHour);
-  const localHour = Number.isInteger(hrNum) && hrNum >= 0 && hrNum <= 23 ? hrNum : null;
-  const dowNum = Number(raw.dayOfWeek);
-  const dayOfWeek = Number.isInteger(dowNum) && dowNum >= 0 && dowNum <= 6 ? dowNum : null;
+  const osFamily = VALID_OS.has(serverMeta.osFamily) ? serverMeta.osFamily : 'Other';
+  const browserFamily = VALID_BROWSERS.has(serverMeta.browserFamily) ? serverMeta.browserFamily : 'Other';
 
-  const deviceType = VALID_DEVICES.has(raw.deviceType) ? raw.deviceType : 'unknown';
-  const referrerDomain = sanitizeMapKey(raw.referrerDomain, 'direct', true);
-  const utmSource = raw.utmSource ? sanitizeMapKey(raw.utmSource, '', false).slice(0, 32) : '';
-  const misNum = Number(raw.matchesInSession);
+  const hrNum = Number(src.localHour);
+  const localHour = src.localHour !== null && src.localHour !== undefined && Number.isInteger(hrNum) && hrNum >= 0 && hrNum <= 23 ? hrNum : null;
+  const dowNum = Number(src.dayOfWeek);
+  const dayOfWeek = src.dayOfWeek !== null && src.dayOfWeek !== undefined && Number.isInteger(dowNum) && dowNum >= 0 && dowNum <= 6 ? dowNum : null;
+
+  const deviceType = VALID_DEVICES.has(src.deviceType) ? src.deviceType : 'unknown';
+  const inputType = VALID_INPUTS.has(src.inputType) ? src.inputType : 'unknown';
+  const referrerDomain = src.referrerDomain ? sanitizeMapKey(src.referrerDomain, 'direct', true) : 'direct';
+  const utmSource = src.utmSource ? sanitizeMapKey(src.utmSource, '', false).slice(0, 32) : '';
+  const utmMedium = src.utmMedium ? sanitizeMapKey(src.utmMedium, '', false).slice(0, 32) : '';
+  const utmCampaign = src.utmCampaign ? sanitizeMapKey(src.utmCampaign, '', false).slice(0, 32) : '';
+  const misNum = Number(src.matchesInSession);
   const matchesInSession = Number.isFinite(misNum) && misNum >= 0 ? Math.min(1000, Math.floor(misNum)) : 0;
-  const prevMatchBetrayed = matchesInSession > 0 && Boolean(raw.prevMatchBetrayed);
+  const prevMatchBetrayed = matchesInSession > 0 && Boolean(src.prevMatchBetrayed);
 
   return {
     country: geo.country,
     region: geo.region,
+    osFamily,
+    browserFamily,
+    deviceType,
+    inputType,
     localHour,
     dayOfWeek,
     timeBucket: getTimeBucket(localHour),
-    deviceType,
     referrerDomain,
     utmSource,
+    utmMedium,
+    utmCampaign,
     matchesInSession,
     prevMatchBetrayed
   };
@@ -1331,8 +1410,12 @@ class MatchRoom {
     let carryoverCleanR1Total = 0;
 
     const nestedCountry = {};
+    const nestedRegion = {};
     const nestedHour = {};
+    const nestedDayOfWeek = {};
     const nestedDevice = {};
+    const nestedOs = {};
+    const nestedBrowser = {};
     const nestedReferrer = {};
     const nestedUtm = {};
     const nestedLocale = {};
@@ -1422,8 +1505,15 @@ class MatchRoom {
           const cc = sanitizeMapKey(ctx.country, 'UN').toUpperCase();
           addNested(nestedCountry, cc, { matches: 1, coops: m.coops, moves, r1Coops: m.r1Coops, r1Total: m.r1Total });
         }
+        if (ctx.region && ctx.region !== 'unknown') {
+          const reg = sanitizeMapKey(ctx.region, 'unknown').toUpperCase();
+          addNested(nestedRegion, reg, { matches: 1, coops: m.coops, moves, r1Coops: m.r1Coops, r1Total: m.r1Total });
+        }
         if (ctx.localHour !== null && ctx.localHour >= 0 && ctx.localHour <= 23) {
           addNested(nestedHour, String(ctx.localHour), { matches: 1, coops: m.coops, moves });
+        }
+        if (ctx.dayOfWeek !== null && ctx.dayOfWeek >= 0 && ctx.dayOfWeek <= 6) {
+          addNested(nestedDayOfWeek, String(ctx.dayOfWeek), { matches: 1, coops: m.coops, moves });
         }
         if (ctx.deviceType && ctx.deviceType !== 'unknown') {
           addNested(nestedDevice, ctx.deviceType, {
@@ -1434,6 +1524,12 @@ class MatchRoom {
             deliberative: m.behavioral.deliberativeCount,
             decisionSamples: m.behavioral.decisionSamples
           });
+        }
+        if (ctx.osFamily && ctx.osFamily !== 'Other') {
+          addNested(nestedOs, sanitizeMapKey(ctx.osFamily, 'other'), { matches: 1, coops: m.coops, moves });
+        }
+        if (ctx.browserFamily && ctx.browserFamily !== 'Other') {
+          addNested(nestedBrowser, sanitizeMapKey(ctx.browserFamily, 'other'), { matches: 1, coops: m.coops, moves });
         }
         if (ctx.referrerDomain) {
           addNested(nestedReferrer, sanitizeMapKey(ctx.referrerDomain, 'direct', true), { matches: 1 });
@@ -1495,8 +1591,12 @@ class MatchRoom {
       analyticsUpdates.carryoverCleanR1Total = inc(carryoverCleanR1Total);
 
       if (Object.keys(nestedCountry).length) analyticsUpdates.countryStats = wrapNestedInc(nestedCountry);
+      if (Object.keys(nestedRegion).length) analyticsUpdates.regionStats = wrapNestedInc(nestedRegion);
       if (Object.keys(nestedHour).length) analyticsUpdates.hourStats = wrapNestedInc(nestedHour);
+      if (Object.keys(nestedDayOfWeek).length) analyticsUpdates.dayOfWeekStats = wrapNestedInc(nestedDayOfWeek);
       if (Object.keys(nestedDevice).length) analyticsUpdates.deviceStats = wrapNestedInc(nestedDevice);
+      if (Object.keys(nestedOs).length) analyticsUpdates.osStats = wrapNestedInc(nestedOs);
+      if (Object.keys(nestedBrowser).length) analyticsUpdates.browserStats = wrapNestedInc(nestedBrowser);
       if (Object.keys(nestedReferrer).length) analyticsUpdates.referrerStats = wrapNestedInc(nestedReferrer);
       if (Object.keys(nestedUtm).length) analyticsUpdates.utmStats = wrapNestedInc(nestedUtm);
     }
@@ -1708,7 +1808,13 @@ function startLabMatchForClient(client, sess) {
 wss.on('connection', (ws, req) => {
   const clientId = crypto.randomUUID();
   const guestToken = generateGuestToken(12);
-  const rawHdrCountry = req?.headers?.['x-appengine-country'] || req?.headers?.['cf-ipcountry'] || null;
+  const geoMeta = resolveRequestCountry(req);
+  const uaMeta = parseCoarseUserAgent(req?.headers?.['user-agent']);
+  const serverMeta = {
+    continent: geoMeta.continent,
+    osFamily: uaMeta.osFamily,
+    browserFamily: uaMeta.browserFamily
+  };
   const client = {
     id: clientId,
     ws,
@@ -1718,8 +1824,9 @@ wss.on('connection', (ws, req) => {
     guestHandle: `@guest_${guestToken.slice(0, 8)}`,
     rankedAvg: null,
     locale: 'en',
-    headerCountry: typeof rawHdrCountry === 'string' ? rawHdrCountry : null,
-    context: null,
+    headerCountry: geoMeta.country,
+    serverMeta,
+    context: sanitizeClientContext({}, 'en', geoMeta.country, serverMeta),
     isControlledQa: false,
     qaRunId: null,
     labSessionId: null,
@@ -1771,7 +1878,9 @@ wss.on('connection', (ws, req) => {
     if (msg.type === 'auth') {
       if (msg.locale) client.locale = msg.locale;
       if (msg.context !== undefined) {
-        client.context = msg.context ? sanitizeClientContext(msg.context, client.locale, client.headerCountry) : null;
+        client.context = sanitizeClientContext(msg.context || {}, client.locale, client.headerCountry, client.serverMeta);
+      } else if (!client.context) {
+        client.context = sanitizeClientContext({}, client.locale, client.headerCountry, client.serverMeta);
       }
       if (QA_SHARED_SECRET && safeEqualSecret(msg.qaToken, QA_SHARED_SECRET)) {
         client.isControlledQa = true;
@@ -1902,7 +2011,9 @@ wss.on('connection', (ws, req) => {
       }
       if (msg.locale) client.locale = msg.locale;
       if (msg.context !== undefined) {
-        client.context = msg.context ? sanitizeClientContext(msg.context, client.locale, client.headerCountry) : null;
+        client.context = sanitizeClientContext(msg.context || {}, client.locale, client.headerCountry, client.serverMeta);
+      } else if (!client.context) {
+        client.context = sanitizeClientContext({}, client.locale, client.headerCountry, client.serverMeta);
       }
 
       // Pair with another waiting external client immediately (prevent self-pairing by clientId or uid)
@@ -2738,7 +2849,19 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
       p2_coop_rate REAL,
       p1_auto_timeouts INTEGER,
       p2_auto_timeouts INTEGER,
-      moves_compact TEXT
+      moves_compact TEXT,
+      p1_region TEXT,
+      p2_region TEXT,
+      p1_os TEXT,
+      p2_os TEXT,
+      p1_browser TEXT,
+      p2_browser TEXT,
+      p1_input TEXT,
+      p2_input TEXT,
+      p1_day_of_week INTEGER,
+      p2_day_of_week INTEGER,
+      p1_matches_in_session INTEGER,
+      p1_prev_betrayed INTEGER
     );
 
     CREATE TABLE rounds (
@@ -2795,7 +2918,13 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
 
   const insMatch = sqliteDb.prepare(`
     INSERT OR REPLACE INTO matches VALUES (
-      ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
+      ?,?,?,?,?,?,?,?,?,?,
+      ?,?,?,?,?,?,?,?,?,?,
+      ?,?,?,?,?,?,?,?,?,?,
+      ?,?,?,?,?,?,?,?,?,?,
+      ?,?,?,?,?,?,?,?,?,?,
+      ?,?,?,?,?,?,?,?,?,?,
+      ?,?
     )
   `);
   const insRound = sqliteDb.prepare(`
@@ -2874,7 +3003,19 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
       hist.length > 0 ? Number((p2Coops / hist.length).toFixed(4)) : null,
       p1Auto,
       p2Auto,
-      hist.map((h) => `${h.p1}${h.p2}`).join(' ')
+      hist.map((h) => `${h.p1}${h.p2}`).join(' '),
+      c1?.region || null,
+      c2?.region || null,
+      c1?.osFamily || null,
+      c2?.osFamily || null,
+      c1?.browserFamily || null,
+      c2?.browserFamily || null,
+      c1?.inputType || null,
+      c2?.inputType || null,
+      typeof c1?.dayOfWeek === 'number' ? c1.dayOfWeek : null,
+      typeof c2?.dayOfWeek === 'number' ? c2.dayOfWeek : null,
+      typeof c1?.matchesInSession === 'number' ? c1.matchesInSession : null,
+      typeof c1?.prevMatchBetrayed === 'boolean' ? (c1.prevMatchBetrayed ? 1 : 0) : null
     );
 
     let prevOutcome = null;
