@@ -80,13 +80,16 @@ app.disable('x-powered-by');
 if (process.env.K_SERVICE) {
   app.set('trust proxy', 1);
 }
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (process.env.K_SERVICE) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  if ((req.hostname && req.hostname.endsWith('.run.app')) || req.path.startsWith('/api/')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
   next();
 });
@@ -3539,15 +3542,19 @@ if (fs.existsSync(distDir)) {
         } else if (
           filePath.endsWith('llms.txt') ||
           filePath.endsWith('robots.txt') ||
-          filePath.endsWith('sitemap.xml')
+          filePath.endsWith('sitemap.xml') ||
+          filePath.endsWith('manifest.webmanifest')
         ) {
           res.setHeader('Cache-Control', 'public, max-age=3600');
         }
       }
     })
   );
-  app.get('/{*splat}', (_req, res) => {
+  app.get('/{*splat}', (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
+    if (req.path !== '/' && req.path !== '/terms') {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }
