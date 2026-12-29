@@ -68,7 +68,7 @@ export const PlayerAvatar: React.FC<{
     <source
       type="image/webp"
       srcSet={`/assets/mascots/player-${mood}-sm.webp 200w, /assets/mascots/player-${mood}.webp 400w`}
-      sizes="(max-width: 640px) 150px, 220px"
+      sizes="(max-width: 640px) 98px, 196px"
     />
     <img
       src={`/assets/mascots/player-${mood}.png`}
@@ -93,7 +93,7 @@ export const OpponentAvatar: React.FC<{
     <source
       type="image/webp"
       srcSet={`/assets/mascots/stranger-${mood}-sm.webp 200w, /assets/mascots/stranger-${mood}.webp 400w`}
-      sizes="(max-width: 640px) 150px, 220px"
+      sizes="(max-width: 640px) 98px, 196px"
     />
     <img
       src={`/assets/mascots/stranger-${mood}.png`}

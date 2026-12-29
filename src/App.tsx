@@ -3,7 +3,7 @@ import { X, Loader2, Trash2 } from 'lucide-react';
 import type { FirebaseUser } from './firebase';
 import { detectInitialLocale, getLocaleFromPath, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
 import { SFX, setSoundEnabled } from './utils/sfx';
-import { getClientContext, recordMatchForSessionCarryover, trackTelemetryEvent } from './utils/telemetry';
+import { getClientContext, recordMatchForSessionCarryover, registerTelemetrySender, trackTelemetryEvent } from './utils/telemetry';
 import { LobbyScreen } from './components/LobbyScreen';
 import { MatchScreen } from './components/MatchScreen';
 import { ModalDialog } from './components/ModalDialog';
@@ -160,6 +160,7 @@ export function App() {
   const fbModRef = useRef<typeof import('./firebase') | null>(null);
   const fbUserRef = useRef<FirebaseUser | null>(null);
   const pendingPlayRef = useRef(false);
+  const lobbyViewSentRef = useRef(false);
   const localeRef = useRef<Locale>(locale);
   const authModalOpenRef = useRef(authModalOpen);
   const matchEndAtRef = useRef<number>(0);
@@ -377,6 +378,17 @@ export function App() {
 
       ws.onopen = async () => {
         setWsReady(true);
+        registerTelemetrySender((payload) => {
+          if (ws.readyState === WebSocket.OPEN) {
+            try {
+              ws.send(JSON.stringify(payload));
+              return true;
+            } catch {
+              return false;
+            }
+          }
+          return false;
+        });
         const context = getClientContext();
         const user = fbUserRef.current || fbModRef.current?.auth?.currentUser || null;
         if (user) {
@@ -388,6 +400,11 @@ export function App() {
           }
         } else {
           ws.send(JSON.stringify({ type: 'auth', locale: localeRef.current, context }));
+        }
+
+        if (!lobbyViewSentRef.current) {
+          lobbyViewSentRef.current = true;
+          trackTelemetryEvent('lobby_view');
         }
 
         const activeToken = readActiveMatchToken();
@@ -637,6 +654,7 @@ export function App() {
 
       ws.onclose = () => {
         setWsReady(false);
+        registerTelemetrySender(null);
         if (!closedByUnmount) {
           reconnectTimerRef.current = window.setTimeout(connect, 2000);
         }
@@ -646,6 +664,7 @@ export function App() {
     connect();
     return () => {
       closedByUnmount = true;
+      registerTelemetrySender(null);
       if (reconnectTimerRef.current) window.clearTimeout(reconnectTimerRef.current);
       wsRef.current?.close();
     };

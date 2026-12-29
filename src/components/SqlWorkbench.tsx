@@ -190,6 +190,36 @@ FROM matches
 WHERE is_qa = 0 AND p1_is_bot = 0 AND p1_matches_in_session IS NOT NULL
 GROUP BY contexto_sessao
 ORDER BY partidas DESC;`
+  },
+  {
+    id: 'bot_turing',
+    label: 'Engodo Turing por Bot',
+    chart: 'hbar',
+    sql: `SELECT
+  p2_bot_id AS bot,
+  COUNT(*) AS partidas,
+  SUM(CASE WHEN turing_guess IS NOT NULL THEN 1 ELSE 0 END) AS palpites,
+  ROUND(AVG(CASE WHEN turing_guess = 'human' THEN 100.0 WHEN turing_guess = 'bot' THEN 0.0 END), 1) AS enganou_humano_pct,
+  ROUND(AVG(p1_coop_rate) * 100, 1) AS coop_pct
+FROM matches
+WHERE is_qa = 0 AND p2_source = 'internal_bot' AND p2_bot_id IS NOT NULL
+GROUP BY p2_bot_id
+ORDER BY enganou_humano_pct DESC, palpites DESC;`
+  },
+  {
+    id: 'landing_funnel',
+    label: 'Origem, Rota & Fila',
+    chart: 'bar',
+    sql: `SELECT
+  COALESCE(p1_referrer, 'direct') AS origem,
+  COALESCE(p1_landing_path, '/') AS rota,
+  COUNT(*) AS partidas,
+  ROUND(AVG(queue_wait_ms), 0) AS fila_media_ms,
+  ROUND(AVG(p1_coop_rate) * 100, 1) AS coop_pct
+FROM matches
+WHERE is_qa = 0 AND p1_is_bot = 0
+GROUP BY origem, rota
+ORDER BY partidas DESC;`
   }
 ];
 

@@ -201,14 +201,49 @@ function createRankedPatternOpponent(patternDoc, rng = Math.random) {
   };
 }
 
+// Weighted live-queue pool: engaging human-like strategies appear more often;
+// mechanical/extreme bots remain possible at low weight (Strategy Lab unchanged).
+export const PUBLIC_BOT_WEIGHTS = [
+  ['tft', 3],
+  ['generous_tft', 3],
+  ['pavlov', 3],
+  ['two_tats', 3],
+  ['firm_fair', 3],
+  ['joss', 3],
+  ['prober', 3],
+  ['suspicious_tft', 3],
+  ['fool_once', 3],
+  ['grim', 2],
+  ['hard_prober', 2],
+  ['davis', 2],
+  ['random', 1],
+  ['alternator', 1],
+  ['all_c', 1],
+  ['all_b', 1]
+];
+
+function pickWeightedBotId(excludeSet, rng = Math.random) {
+  const filtered = PUBLIC_BOT_WEIGHTS.filter(([id]) => !excludeSet.has(id));
+  const pool = filtered.length > 0 ? filtered : PUBLIC_BOT_WEIGHTS;
+  const totalWeight = pool.reduce((sum, [, w]) => sum + w, 0);
+  let r = rng() * totalWeight;
+  for (const [id, w] of pool) {
+    r -= w;
+    if (r <= 0) return id;
+  }
+  return pool[pool.length - 1][0];
+}
+
 /**
  * Picks a silent 5s cold-start opponent:
- * - 55% chance (when qualified real ranked patterns exist) to pick a ranked player's action pattern closest to `targetAvg`.
- * - Otherwise picks from the 12 contrasting strategies in the tested kit.
+ * - 55% chance (when qualified real ranked patterns exist and not excluded) to pick a ranked player's action pattern closest to `targetAvg`.
+ * - Otherwise picks from the weighted human-like bot pool, avoiding `excludeBotIds`.
  */
-export function pickSilentOpponent(rankedPatterns = [], targetAvg = null, rng = Math.random) {
+export function pickSilentOpponent(rankedPatterns = [], targetAvg = null, rng = Math.random, excludeBotIds = []) {
+  const excludeSet = new Set(Array.isArray(excludeBotIds) ? excludeBotIds : []);
   const qualified = rankedPatterns.filter(isQualifiedRankedPattern);
-  if (qualified.length > 0 && rng() < 0.55) {
+  const canPickPattern = qualified.length > 0 && !(excludeSet.has('ranked_pattern') && PUBLIC_BOT_WEIGHTS.length > 0);
+  if (canPickPattern && rng() < 0.55) {
     let pool = qualified;
     if (typeof targetAvg === 'number' && !Number.isNaN(targetAvg)) {
       const sorted = [...qualified].sort(
@@ -221,7 +256,7 @@ export function pickSilentOpponent(rankedPatterns = [], targetAvg = null, rng = 
     const chosen = pool[Math.floor(rng() * pool.length)];
     return createRankedPatternOpponent(chosen, rng);
   }
-  const chosenId = PUBLIC_BOT_IDS[Math.floor(rng() * PUBLIC_BOT_IDS.length)];
+  const chosenId = pickWeightedBotId(excludeSet, rng);
   return createStrategyBot(chosenId, rng);
 }
 
@@ -235,7 +270,7 @@ export function computeMetricsProfile(stats = {}) {
       ready: false,
       totalMoves: 0,
       retaliateOpp: 0,
-      archetype: 'undefined',
+      archetype: 'new',
       axes: { r1: 65, retal: 65, forgive: 35, greed: 30 },
       coopPct: 60
     };

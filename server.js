@@ -410,6 +410,18 @@ function sanitizeMapKey(raw, fallback = 'unknown', allowDot = false) {
   return cleaned;
 }
 
+const VALID_LANDING_PATHS = new Set(['/', '/pt', '/es', '/fr', '/de', '/ja', '/ko', '/zh', '/terms']);
+
+function sanitizeLandingPath(raw) {
+  const clean = String(raw || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  return VALID_LANDING_PATHS.has(clean) ? clean : 'other';
+}
+
+function landingPathToKey(p) {
+  const clean = sanitizeLandingPath(p);
+  return clean === '/' ? 'root' : clean.replace(/^\//, '');
+}
+
 function sanitizeClientContext(raw, locale, headerCountry, serverMeta = {}) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const geo = resolveGeoFromTimezone(null, locale, headerCountry, serverMeta.continent || null);
@@ -425,6 +437,7 @@ function sanitizeClientContext(raw, locale, headerCountry, serverMeta = {}) {
   const deviceType = VALID_DEVICES.has(src.deviceType) ? src.deviceType : 'unknown';
   const inputType = VALID_INPUTS.has(src.inputType) ? src.inputType : 'unknown';
   const referrerDomain = src.referrerDomain ? sanitizeMapKey(src.referrerDomain, 'direct', true) : 'direct';
+  const landingPath = sanitizeLandingPath(src.landingPath);
   const utmSource = src.utmSource ? sanitizeMapKey(src.utmSource, '', false).slice(0, 32) : '';
   const utmMedium = src.utmMedium ? sanitizeMapKey(src.utmMedium, '', false).slice(0, 32) : '';
   const utmCampaign = src.utmCampaign ? sanitizeMapKey(src.utmCampaign, '', false).slice(0, 32) : '';
@@ -440,9 +453,11 @@ function sanitizeClientContext(raw, locale, headerCountry, serverMeta = {}) {
     deviceType,
     inputType,
     localHour,
+    utcHour: new Date().getUTCHours(),
     dayOfWeek,
     timeBucket: getTimeBucket(localHour),
     referrerDomain,
+    landingPath,
     utmSource,
     utmMedium,
     utmCampaign,
@@ -461,11 +476,12 @@ function generateGuestToken(len = 12) {
 }
 
 class MatchRoom {
-  constructor({ p1, p2, mode = 'ranked', labSessionId = null, labProgress = null }) {
+  constructor({ p1, p2, mode = 'ranked', labSessionId = null, labProgress = null, queueWaitMs = null }) {
     this.matchId = `m_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
     this.mode = mode === 'lab' ? 'lab' : 'ranked';
     this.labSessionId = labSessionId;
     this.labProgress = labProgress;
+    this.queueWaitMs = typeof queueWaitMs === 'number' && Number.isFinite(queueWaitMs) ? Math.max(0, Math.round(queueWaitMs)) : null;
     this.startedAt = Date.now();
     this.players = [this.createSlot(p1, 0), this.createSlot(p2, 1)];
     this.round = 1;
@@ -1304,6 +1320,7 @@ class MatchRoom {
       finishedAt: nowIso,
       durationMs,
       avgRoundMs,
+      queueWaitMs: this.queueWaitMs,
       socialEfficiencyPct,
       scoreGap,
       p1Uid: p1.uid || p1.guestId || (p1.isBot ? 'bot' : 'guest'),
@@ -1318,6 +1335,8 @@ class MatchRoom {
       p2Source: p2.source,
       p1BotId: p1.botId,
       p2BotId: p2.botId,
+      p1Archetype: !p1.isBot ? computeMetricsProfile(m0).archetype : null,
+      p2Archetype: !p2.isBot ? computeMetricsProfile(m1).archetype : null,
       p1OpponentKind: r0.kind,
       p2OpponentKind: r1.kind,
       p1Context: !p1.isBot ? p1.context || null : null,
@@ -1746,6 +1765,62 @@ class MatchRoom {
    ============================================================================ */
 const localeEnum = z.enum(['en', 'pt', 'es', 'fr', 'de', 'ja', 'ko', 'zh']);
 
+const ALLOWED_UI_EVENTS = z.enum([
+  'lobby_view',
+  'queue_join',
+  'queue_cancel',
+  'share_open',
+  'share_native',
+  'share_download_png',
+  'share_copy_link',
+  'share_include_bot',
+  'guest_to_ranked',
+  'lab_started',
+  'lab_completed',
+  'result_rendered',
+  'result_render_failed',
+  'result_retry'
+]);
+
+function pushRecent(arr, value, max = 4) {
+  if (!value) return;
+  const idx = arr.indexOf(value);
+  if (idx !== -1) arr.splice(idx, 1);
+  arr.push(value);
+  if (arr.length > max) arr.splice(0, arr.length - max);
+}
+
+async function recordUiEvent(eventName, meta = {}) {
+  if (meta.isQa) return true;
+  const inc = (n) => FieldValue.increment(n);
+  const updates = {
+    events: { [eventName]: inc(1) },
+    updatedAt: new Date().toISOString()
+  };
+  const utm = meta.utmSource ? sanitizeMapKey(meta.utmSource, '', false).slice(0, 32) : '';
+  if (utm) {
+    updates.utmStats = { [utm]: { events: inc(1) } };
+  }
+  if (eventName === 'lobby_view') {
+    const pathKey = landingPathToKey(meta.landingPath || '/');
+    updates.landingPathStats = { [pathKey]: { views: inc(1) } };
+    const refDomain = meta.referrerDomain ? sanitizeMapKey(meta.referrerDomain, 'direct', true) : '';
+    if (refDomain) {
+      updates.referrerStats = { [refDomain]: { views: inc(1) } };
+    }
+  }
+  try {
+    const batch = db.batch();
+    batch.set(db.collection('analytics').doc('all'), { periodKey: 'all', ...updates }, { merge: true });
+    batch.set(db.collection('analytics').doc(todayKey()), { periodKey: todayKey(), ...updates }, { merge: true });
+    await batch.commit();
+    return true;
+  } catch (err) {
+    console.warn('UI event skipped:', err.message);
+    return false;
+  }
+}
+
 const wsMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ping') }),
   z.object({
@@ -1757,6 +1832,14 @@ const wsMessageSchema = z.discriminatedUnion('type', [
     qaRunId: z.string().max(64).optional()
   }),
   z.object({ type: z.literal('set_locale'), locale: localeEnum }),
+  z.object({
+    type: z.literal('ui_event'),
+    event: ALLOWED_UI_EVENTS,
+    utmSource: z.string().max(64).optional(),
+    landingPath: z.string().max(64).optional(),
+    referrerDomain: z.string().max(128).optional(),
+    deviceType: z.string().max(32).optional()
+  }),
   z.object({
     type: z.literal('queue_join'),
     locale: localeEnum.optional(),
@@ -1839,6 +1922,9 @@ wss.on('connection', (ws, req) => {
     matchId: null,
     slotIndex: null,
     mmTimer: null,
+    queueJoinedAt: null,
+    recentBotIds: [],
+    recentAliases: [],
     isAlive: true,
     rateWindowStart: Date.now(),
     rateCount: 0
@@ -2000,6 +2086,17 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    if (msg.type === 'ui_event') {
+      recordUiEvent(msg.event, {
+        utmSource: msg.utmSource,
+        landingPath: msg.landingPath || client.context?.landingPath,
+        referrerDomain: msg.referrerDomain || client.context?.referrerDomain,
+        country: client.headerCountry,
+        isQa: client.isControlledQa
+      }).catch(() => {});
+      return;
+    }
+
     if (msg.type === 'queue_join') {
       if (isShuttingDown) {
         safeSend(ws, { type: 'error', code: 'server_draining' });
@@ -2022,6 +2119,13 @@ wss.on('connection', (ws, req) => {
         client.context = sanitizeClientContext({}, client.locale, client.headerCountry, client.serverMeta);
       }
 
+      const joinedAt = Date.now();
+      client.queueJoinedAt = joinedAt;
+      recordUiEvent('queue_join', {
+        isQa: client.isControlledQa,
+        landingPath: client.context?.landingPath
+      }).catch(() => {});
+
       // Pair with another waiting external client immediately (prevent self-pairing by clientId or uid)
       const skipped = [];
       while (queue.length > 0) {
@@ -2036,9 +2140,13 @@ wss.on('connection', (ws, req) => {
           clearTimeout(other.mmTimer);
           other.mmTimer = null;
         }
+        const waitMs = other.queueJoinedAt ? Math.max(0, Date.now() - other.queueJoinedAt) : 0;
+        other.queueJoinedAt = null;
+        client.queueJoinedAt = null;
         for (const sId of skipped) queue.push(sId);
         const room = new MatchRoom({
           mode: 'ranked',
+          queueWaitMs: waitMs,
           p1: {
             isBot: false,
             isControlledQa: client.isControlledQa,
@@ -2067,7 +2175,7 @@ wss.on('connection', (ws, req) => {
       }
       for (const sId of skipped) queue.push(sId);
 
-      // Single queue wait -> 5s cold-start silent fallback to rank-matched pattern OR 12 contrasting kit bots
+      // Single queue wait -> 5s cold-start silent fallback to rank-matched pattern OR weighted human-like bot
       queue.push(clientId);
       safeSend(ws, { type: 'queue_waiting' });
 
@@ -2076,13 +2184,21 @@ wss.on('connection', (ws, req) => {
         removeFromQueue(clientId);
         if (!clients.has(clientId) || client.matchId || isShuttingDown) return;
 
+        const waitMs = client.queueJoinedAt ? Math.max(0, Date.now() - client.queueJoinedAt) : MATCHMAKING_TIMEOUT_MS;
+        client.queueJoinedAt = null;
+
         const patternPool = await getRankedPatternPool();
         const filtered = patternPool.filter((p) => !client.uid || p.uid !== client.uid);
-        const oppDef = pickSilentOpponent(filtered, client.rankedAvg, secureRng);
-        const oppAlias = BOT_ALIASES[crypto.randomInt(0, BOT_ALIASES.length)];
+        const oppDef = pickSilentOpponent(filtered, client.rankedAvg, secureRng, client.recentBotIds);
+        const aliasCandidates = BOT_ALIASES.filter((a) => !client.recentAliases.includes(a));
+        const aliasPool = aliasCandidates.length > 0 ? aliasCandidates : BOT_ALIASES;
+        const oppAlias = aliasPool[crypto.randomInt(0, aliasPool.length)];
+        pushRecent(client.recentBotIds, oppDef.id, 4);
+        pushRecent(client.recentAliases, oppAlias, 4);
 
         const room = new MatchRoom({
           mode: 'ranked',
+          queueWaitMs: waitMs,
           p1: {
             isBot: false,
             isControlledQa: client.isControlledQa,
@@ -2102,7 +2218,12 @@ wss.on('connection', (ws, req) => {
     }
 
     if (msg.type === 'queue_cancel') {
+      const wasWaiting = Boolean(client.mmTimer || queue.includes(clientId));
       removeFromQueue(clientId);
+      client.queueJoinedAt = null;
+      if (wasWaiting) {
+        recordUiEvent('queue_cancel', { isQa: client.isControlledQa }).catch(() => {});
+      }
       return;
     }
 
@@ -2453,6 +2574,9 @@ app.get('/api/admin/analytics/overview', adminLimiter, requireAdmin, async (_req
 
     const ev = allDoc.events || {};
     const funnel = {
+      lobby_view: Number(ev.lobby_view || 0),
+      queue_join: Number(ev.queue_join || 0),
+      queue_cancel: Number(ev.queue_cancel || 0),
       share_open: Number(ev.share_open || 0),
       share_native: Number(ev.share_native || 0),
       share_download_png: Number(ev.share_download_png || 0),
@@ -2867,7 +2991,12 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
       p1_day_of_week INTEGER,
       p2_day_of_week INTEGER,
       p1_matches_in_session INTEGER,
-      p1_prev_betrayed INTEGER
+      p1_prev_betrayed INTEGER,
+      queue_wait_ms INTEGER,
+      p1_archetype TEXT,
+      p2_archetype TEXT,
+      p1_utc_hour INTEGER,
+      p1_landing_path TEXT
     );
 
     CREATE TABLE rounds (
@@ -2930,7 +3059,7 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
       ?,?,?,?,?,?,?,?,?,?,
       ?,?,?,?,?,?,?,?,?,?,
       ?,?,?,?,?,?,?,?,?,?,
-      ?,?
+      ?,?,?,?,?,?,?
     )
   `);
   const insRound = sqliteDb.prepare(`
@@ -3021,7 +3150,12 @@ async function getOrBuildSqlSnapshot(forceRefresh = false) {
       typeof c1?.dayOfWeek === 'number' ? c1.dayOfWeek : null,
       typeof c2?.dayOfWeek === 'number' ? c2.dayOfWeek : null,
       typeof c1?.matchesInSession === 'number' ? c1.matchesInSession : null,
-      typeof c1?.prevMatchBetrayed === 'boolean' ? (c1.prevMatchBetrayed ? 1 : 0) : null
+      typeof c1?.prevMatchBetrayed === 'boolean' ? (c1.prevMatchBetrayed ? 1 : 0) : null,
+      typeof m.queueWaitMs === 'number' ? m.queueWaitMs : null,
+      m.p1Archetype || null,
+      m.p2Archetype || null,
+      typeof c1?.utcHour === 'number' ? c1.utcHour : (typeof m.startedAt === 'string' ? new Date(m.startedAt).getUTCHours() : null),
+      c1?.landingPath || null
     );
 
     let prevOutcome = null;
@@ -3472,49 +3606,27 @@ app.post('/api/match/:matchId/turing', turingLimiter, async (req, res) => {
 });
 
 const telemetryEventSchema = z.object({
-  event: z.enum([
-    'share_open',
-    'share_native',
-    'share_download_png',
-    'share_copy_link',
-    'share_include_bot',
-    'guest_to_ranked',
-    'lab_started',
-    'lab_completed',
-    'result_rendered',
-    'result_render_failed',
-    'result_retry'
-  ]),
-  utmSource: z.string().max(64).optional()
+  event: ALLOWED_UI_EVENTS,
+  utmSource: z.string().max(64).optional(),
+  landingPath: z.string().max(64).optional(),
+  referrerDomain: z.string().max(128).optional(),
+  deviceType: z.string().max(32).optional()
 });
 
-app.post('/api/telemetry/event', telemetryLimiter, async (req, res) => {
+async function handleUiEventPost(req, res) {
   const parsed = telemetryEventSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'Invalid telemetry event' });
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid event' });
 
-  const inc = (n) => FieldValue.increment(n);
-  const eventName = parsed.data.event;
-  const utm = parsed.data.utmSource ? sanitizeMapKey(parsed.data.utmSource, '', false).slice(0, 32) : '';
+  const ok = await recordUiEvent(parsed.data.event, {
+    utmSource: parsed.data.utmSource,
+    landingPath: parsed.data.landingPath,
+    referrerDomain: parsed.data.referrerDomain
+  });
+  return res.json({ ok });
+}
 
-  const updates = {
-    events: { [eventName]: inc(1) },
-    updatedAt: new Date().toISOString()
-  };
-  if (utm) {
-    updates.utmStats = { [utm]: { events: inc(1) } };
-  }
-
-  try {
-    const batch = db.batch();
-    batch.set(db.collection('analytics').doc('all'), { periodKey: 'all', ...updates }, { merge: true });
-    batch.set(db.collection('analytics').doc(todayKey()), { periodKey: todayKey(), ...updates }, { merge: true });
-    await batch.commit();
-    return res.json({ ok: true });
-  } catch (err) {
-    console.warn('Telemetry event skipped:', err.message);
-    return res.json({ ok: false });
-  }
-});
+app.post('/api/events', telemetryLimiter, handleUiEventPost);
+app.post('/api/telemetry/event', telemetryLimiter, handleUiEventPost);
 
 /* ============================================================================
    STATIC FRONTEND & SPA FALLBACK
