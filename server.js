@@ -32,7 +32,8 @@ import {
   MIN_PATTERN_ROUNDS,
   MIN_PATTERN_RETAL_OPP,
   isQualifiedRankedPattern,
-  computeBayesianRankScore
+  computeBayesianRankScore,
+  pickLabGuessCandidates
 } from './shared/game-engine.js';
 import geoip from 'geoip-country';
 import { resolveGeoFromTimezone, getContinentForCountry, getTimeBucket } from './shared/geo-tz.js';
@@ -284,6 +285,7 @@ async function getRankedPatternPool() {
 const activeReconnectTokens = new Map();
 const recentMatchEnds = new Map();
 const labSessions = new Map();
+const pendingLabGuesses = new Map();
 
 setInterval(() => {
   const now = Date.now();
@@ -299,6 +301,9 @@ setInterval(() => {
   }
   for (const [sid, sess] of labSessions.entries()) {
     if (sess.updatedAt < revealCutoff) labSessions.delete(sid);
+  }
+  for (const [mid, g] of pendingLabGuesses.entries()) {
+    if (g.createdAt < revealCutoff) pendingLabGuesses.delete(mid);
   }
 }, 5 * 60_000).unref();
 
@@ -1168,6 +1173,7 @@ class MatchRoom {
 
     // Strategy Lab campaign progression & Classifier V2 assessment (server-side manualEligible mask)
     let labAssessment = null;
+    let labGuessOptions = null;
     let labProgressOut = this.labProgress ? { ...this.labProgress } : null;
     if (this.mode === 'lab' && this.labSessionId) {
       const sess = labSessions.get(this.labSessionId);
@@ -1175,15 +1181,29 @@ class MatchRoom {
         sess.updatedAt = Date.now();
         if (!isCancelled) {
           const botId = this.players[1].botId || 'unknown';
+          labGuessOptions = pickLabGuessCandidates(botId, this.history, secureRng);
           sess.completed.push({
             match: sess.completed.length + 1,
+            matchId: this.matchId,
             botId,
             rounds: roundsCount,
             playerScore: this.players[0].score,
             oppScore: this.players[1].score,
             own: this.history.map((h) => h.p1),
             other: this.history.map((h) => h.p2),
-            observed: this.history.map((h) => h.p1DecisionKind === 'manual')
+            observed: this.history.map((h) => h.p1DecisionKind === 'manual'),
+            guessedBotId: null,
+            guessCorrect: null
+          });
+          pendingLabGuesses.set(this.matchId, {
+            createdAt: Date.now(),
+            labSessionId: this.labSessionId,
+            matchNumber: sess.completed.length,
+            actualBotId: botId,
+            options: labGuessOptions,
+            guessed: false,
+            guessedBotId: null,
+            correct: null
           });
         }
         const completedAll = sess.completed.length >= sess.total;
@@ -1203,7 +1223,9 @@ class MatchRoom {
               botId: m.botId,
               rounds: m.rounds,
               playerScore: m.playerScore,
-              oppScore: m.oppScore
+              oppScore: m.oppScore,
+              guessedBotId: m.guessedBotId ?? null,
+              guessCorrect: typeof m.guessCorrect === 'boolean' ? m.guessCorrect : null
             }))
           };
           labSessions.delete(this.labSessionId);
@@ -1241,7 +1263,8 @@ class MatchRoom {
         mode: this.mode,
         labProgress: i === 0 ? labProgressOut : null,
         labAssessment: i === 0 ? labAssessment : null,
-        labBotRevealed: this.mode === 'lab' && labProgressOut?.completed ? opp.botId : null,
+        labGuessOptions: i === 0 && this.mode === 'lab' && !isCancelled ? labGuessOptions : null,
+        labBotRevealed: null,
         endReason: playerReason,
         roundsCount,
         playerScore: slot.score,
@@ -3609,6 +3632,41 @@ app.post('/api/match/:matchId/turing', turingLimiter, async (req, res) => {
     console.error('Turing fallback error:', err.message);
     return res.status(500).json({ error: 'Failed to reveal opponent' });
   }
+});
+
+const labGuessSchema = z.object({
+  guessedBotId: z.string().min(1).max(40)
+});
+
+app.post('/api/match/:matchId/lab-guess', turingLimiter, (req, res) => {
+  const { matchId } = req.params;
+  const parsed = labGuessSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid guessedBotId' });
+
+  const entry = pendingLabGuesses.get(matchId);
+  if (!entry) return res.status(404).json({ error: 'Match not found' });
+
+  const { guessedBotId } = parsed.data;
+  if (!entry.guessed) {
+    entry.guessed = true;
+    entry.guessedBotId = guessedBotId;
+    entry.correct = guessedBotId === entry.actualBotId;
+
+    const sess = labSessions.get(entry.labSessionId);
+    if (sess) {
+      const row = sess.completed.find((m) => m.matchId === matchId);
+      if (row) {
+        row.guessedBotId = entry.guessedBotId;
+        row.guessCorrect = entry.correct;
+      }
+    }
+  }
+
+  return res.json({
+    actualBotId: entry.actualBotId,
+    guessedBotId: entry.guessedBotId,
+    correct: entry.correct
+  });
 });
 
 const telemetryEventSchema = z.object({

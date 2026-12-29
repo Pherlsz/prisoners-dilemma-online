@@ -80,6 +80,8 @@ export interface LabAssessment {
     rounds: number;
     playerScore: number;
     oppScore: number;
+    guessedBotId?: string | null;
+    guessCorrect?: boolean | null;
   }>;
 }
 
@@ -116,11 +118,19 @@ export type OpponentKind =
   | 'real_human'
   | 'bot';
 
+export interface LabGuessReveal {
+  actualBotId: string;
+  guessedBotId: string;
+  correct: boolean;
+}
+
 export interface MatchEndData {
   matchId: string;
   mode?: 'ranked' | 'lab';
   labProgress?: LabProgress | null;
   labAssessment?: LabAssessment | null;
+  labGuessOptions?: string[] | null;
+  labGuessReveal?: LabGuessReveal | null;
   labBotRevealed?: string | null;
   endReason: 'surprise' | 'wo_inactivity' | 'wo_disconnect_win' | 'cancelled_disconnect';
   roundsCount: number;

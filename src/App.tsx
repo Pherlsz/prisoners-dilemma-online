@@ -668,7 +668,11 @@ export function App() {
             }));
           }
 
-          setMatchEnd(msg as MatchEndData);
+          setMatchEnd({
+            ...(msg as MatchEndData),
+            labGuessOptions: Array.isArray(msg.labGuessOptions) ? msg.labGuessOptions : null,
+            labGuessReveal: null
+          });
           setMatchState(null);
           setScreen('gameover');
 
@@ -803,6 +807,47 @@ export function App() {
       // ignore
     }
   };
+
+  const handleLabGuess = useCallback(async (guessedBotId: string) => {
+    if (!matchEnd) return;
+    SFX.click();
+    try {
+      const res = await fetch(`/api/match/${matchEnd.matchId}/lab-guess`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guessedBotId })
+      });
+      if (!res.ok) return;
+      const reveal = await res.json();
+      setMatchEnd((prev) => {
+        if (!prev) return prev;
+        let nextAssessment = prev.labAssessment || null;
+        if (nextAssessment && nextAssessment.opponentsFaced.length > 0) {
+          const ops = [...nextAssessment.opponentsFaced];
+          const lastIdx = ops.length - 1;
+          ops[lastIdx] = {
+            ...ops[lastIdx],
+            guessedBotId: reveal.guessedBotId,
+            guessCorrect: Boolean(reveal.correct)
+          };
+          nextAssessment = { ...nextAssessment, opponentsFaced: ops };
+        }
+        return {
+          ...prev,
+          labGuessReveal: {
+            actualBotId: reveal.actualBotId,
+            guessedBotId: reveal.guessedBotId,
+            correct: Boolean(reveal.correct)
+          },
+          labAssessment: nextAssessment
+        };
+      });
+      if (reveal.correct) SFX.coin();
+      else SFX.betray();
+    } catch {
+      // ignore transient network errors
+    }
+  }, [matchEnd]);
 
   const handleOpenAuth = async () => {
     SFX.click();
@@ -1150,6 +1195,7 @@ export function App() {
               guideHref={guideHref}
               onLabNext={handleLabNext}
               onLabExit={handleLabExit}
+              onLabGuess={handleLabGuess}
               onBackToLobby={() => {
                 SFX.click();
                 setScreen('lobby');

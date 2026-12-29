@@ -43,6 +43,17 @@ export interface ExtraTranslations {
   guideCtaText: string;
   guideCtaAction: string;
   guideFooterLink: string;
+  labGuessOptional: string;
+  labGuessQuestion: string;
+  labGuessPlaceholder: string;
+  labGuessConfirm: string;
+  labGuessTooltipHint: string;
+  labGuessCorrectTitle: string;
+  labGuessWrongTitle: string;
+  labGuessYouPicked: string;
+  labGuessScorePill: string;
+  labViewSummaryBtn: string;
+  labInfoAria: string;
 }
 
 export const BOT_OPPONENTS_EN: Record<string, { name: string; desc: string }> = {
@@ -146,7 +157,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: 'Voltar ao jogo',
     guideCtaText: "Quer entender mais sobre Teoria dos Jogos e o Dilema do Prisioneiro?",
     guideCtaAction: "Ler guia",
-    guideFooterLink: "Guia de Teoria dos Jogos"
+    guideFooterLink: "Guia de Teoria dos Jogos",
+    labGuessOptional: 'Opcional',
+    labGuessQuestion: 'Qual estratégia era essa?',
+    labGuessPlaceholder: 'Escolher estratégia...',
+    labGuessConfirm: 'Confirmar',
+    labGuessTooltipHint: 'Passe o mouse ou toque no (i) para ver o que cada uma faz.',
+    labGuessCorrectTitle: 'Acertou! Era {name}',
+    labGuessWrongTitle: 'Era {name}',
+    labGuessYouPicked: 'Você escolheu {name}.',
+    labGuessScorePill: '{correct}/{total} acertos',
+    labViewSummaryBtn: 'Ver resumo do Lab',
+    labInfoAria: 'Ver descrição de {name}'
   },
   en: {
     pageTitle: "Prisoner's Dilemma Online — Multiplayer Game Theory Game",
@@ -190,7 +212,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: 'Back to game',
     guideCtaText: "Want to learn more about Game Theory and the Prisoner's Dilemma?",
     guideCtaAction: "Read guide",
-    guideFooterLink: "Game Theory Guide"
+    guideFooterLink: "Game Theory Guide",
+    labGuessOptional: 'Optional',
+    labGuessQuestion: 'Which strategy was that?',
+    labGuessPlaceholder: 'Choose a strategy...',
+    labGuessConfirm: 'Confirm',
+    labGuessTooltipHint: 'Hover or tap (i) to see what each strategy does.',
+    labGuessCorrectTitle: 'Correct! It was {name}',
+    labGuessWrongTitle: 'It was {name}',
+    labGuessYouPicked: 'You picked {name}.',
+    labGuessScorePill: '{correct}/{total} right',
+    labViewSummaryBtn: 'View Lab summary',
+    labInfoAria: 'View description for {name}'
   },
   es: {
     pageTitle: "El Dilema del Prisionero Online — Teoría de Juegos",
@@ -234,7 +267,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: 'Volver al juego',
     guideCtaText: "¿Quieres saber más sobre Teoría de Juegos y el Dilema del Prisionero?",
     guideCtaAction: "Leer guía",
-    guideFooterLink: "Guía de Teoría de Juegos"
+    guideFooterLink: "Guía de Teoría de Juegos",
+    labGuessOptional: 'Opcional',
+    labGuessQuestion: '¿Qué estrategia era?',
+    labGuessPlaceholder: 'Elegir estrategia...',
+    labGuessConfirm: 'Confirmar',
+    labGuessTooltipHint: 'Pasa el cursor o toca (i) para ver qué hace cada una.',
+    labGuessCorrectTitle: '¡Acertaste! Era {name}',
+    labGuessWrongTitle: 'Era {name}',
+    labGuessYouPicked: 'Elegiste {name}.',
+    labGuessScorePill: '{correct}/{total} aciertos',
+    labViewSummaryBtn: 'Ver resumen del Lab',
+    labInfoAria: 'Ver descripción de {name}'
   },
   fr: {
     pageTitle: "Dilemme du Prisonnier en Ligne — Théorie des Jeux",
@@ -278,7 +322,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: 'Retour au jeu',
     guideCtaText: "Envie d’en savoir plus sur la Théorie des Jeux et le Dilemme du Prisonnier ?",
     guideCtaAction: "Lire le guide",
-    guideFooterLink: "Guide de Théorie des Jeux"
+    guideFooterLink: "Guide de Théorie des Jeux",
+    labGuessOptional: 'Optionnel',
+    labGuessQuestion: 'Quelle stratégie était-ce ?',
+    labGuessPlaceholder: 'Choisir une stratégie...',
+    labGuessConfirm: 'Valider',
+    labGuessTooltipHint: 'Survolez ou touchez (i) pour voir son effet.',
+    labGuessCorrectTitle: 'Bravo ! C’était {name}',
+    labGuessWrongTitle: 'C’était {name}',
+    labGuessYouPicked: 'Vous avez choisi {name}.',
+    labGuessScorePill: '{correct}/{total} trouvés',
+    labViewSummaryBtn: 'Voir le résumé du Lab',
+    labInfoAria: 'Voir la description de {name}'
   },
   de: {
     pageTitle: "Gefangenendilemma Online — Spieltheorie Multiplayer",
@@ -322,7 +377,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: 'Zurück zum Spiel',
     guideCtaText: "Mehr über Spieltheorie und das Gefangenendilemma lernen?",
     guideCtaAction: "Leitfaden lesen",
-    guideFooterLink: "Spieltheorie-Leitfaden"
+    guideFooterLink: "Spieltheorie-Leitfaden",
+    labGuessOptional: 'Optional',
+    labGuessQuestion: 'Welche Strategie war das?',
+    labGuessPlaceholder: 'Strategie wählen...',
+    labGuessConfirm: 'Bestätigen',
+    labGuessTooltipHint: 'Mit Maus oder Tippen auf (i) siehst du die Erklärung.',
+    labGuessCorrectTitle: 'Richtig! Es war {name}',
+    labGuessWrongTitle: 'Es war {name}',
+    labGuessYouPicked: 'Deine Wahl: {name}.',
+    labGuessScorePill: '{correct}/{total} richtig',
+    labViewSummaryBtn: 'Labor-Fazit ansehen',
+    labInfoAria: 'Beschreibung für {name} anzeigen'
   },
   ja: {
     pageTitle: "囚人のジレンマ オンライン — ゲーム理論マルチプレイ",
@@ -366,7 +432,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: 'ゲームに戻る',
     guideCtaText: "ゲーム理論と囚人のジレンマをもっと知りたいですか？",
     guideCtaAction: "ガイドを読む",
-    guideFooterLink: "ゲーム理論ガイド"
+    guideFooterLink: "ゲーム理論ガイド",
+    labGuessOptional: '任意',
+    labGuessQuestion: 'どの戦略だったと思いますか？',
+    labGuessPlaceholder: '戦略を選択...',
+    labGuessConfirm: '確認',
+    labGuessTooltipHint: '(i) にカーソルまたはタップで説明を表示します。',
+    labGuessCorrectTitle: '正解！{name} でした',
+    labGuessWrongTitle: '正解は {name} でした',
+    labGuessYouPicked: 'あなたの選択: {name}',
+    labGuessScorePill: '{correct}/{total} 正解',
+    labViewSummaryBtn: 'ラボ結果を見る',
+    labInfoAria: '{name} の説明を表示'
   },
   ko: {
     pageTitle: "죄수의 딜레마 온라인 — 게임 이론 멀티플레이",
@@ -410,7 +487,18 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: '게임으로 돌아가기',
     guideCtaText: "게임 이론과 죄수의 딜레마가 더 궁금하신가요?",
     guideCtaAction: "가이드 보기",
-    guideFooterLink: "게임 이론 가이드"
+    guideFooterLink: "게임 이론 가이드",
+    labGuessOptional: '선택 사항',
+    labGuessQuestion: '어떤 전략이었을까요?',
+    labGuessPlaceholder: '전략 선택...',
+    labGuessConfirm: '확인',
+    labGuessTooltipHint: '(i)에 마우스를 올리거나 탭해 설명을 보세요.',
+    labGuessCorrectTitle: '정답! {name}였습니다',
+    labGuessWrongTitle: '정답은 {name}였습니다',
+    labGuessYouPicked: '선택한 전략: {name}',
+    labGuessScorePill: '{correct}/{total} 정답',
+    labViewSummaryBtn: '연구소 요약 보기',
+    labInfoAria: '{name} 설명 보기'
   },
   zh: {
     pageTitle: "囚徒困境在线 — 博弈论多人实时对战游戏",
@@ -454,6 +542,17 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     backToGame: '返回游戏',
     guideCtaText: "想更深入了解博弈论和囚徒困境吗？",
     guideCtaAction: "阅读指南",
-    guideFooterLink: "博弈论指南"
+    guideFooterLink: "博弈论指南",
+    labGuessOptional: '可选',
+    labGuessQuestion: '刚刚是哪种策略？',
+    labGuessPlaceholder: '选择策略...',
+    labGuessConfirm: '确认',
+    labGuessTooltipHint: '悬停或点击 (i) 查看每种策略的说明。',
+    labGuessCorrectTitle: '猜对了！是 {name}',
+    labGuessWrongTitle: '其实是 {name}',
+    labGuessYouPicked: '你的选择：{name}',
+    labGuessScorePill: '猜对 {correct}/{total}',
+    labViewSummaryBtn: '查看实验室总结',
+    labInfoAria: '查看 {name} 的说明'
   }
 };

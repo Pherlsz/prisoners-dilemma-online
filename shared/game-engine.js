@@ -311,3 +311,70 @@ export function computeMetricsProfile(stats = {}) {
     coopPct
   };
 }
+
+function shuffleWithRng(arr, rng = Math.random) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export function pickLabGuessCandidates(actualBotId, history = [], rng = Math.random) {
+  const actual = resolveStrategyId(actualBotId);
+  const actualDef = STRATEGIES.find((s) => s.id === actual) || null;
+  const actualFamily = actualDef?.family || null;
+
+  const validPairs = Array.isArray(history)
+    ? history.filter((h) => (h?.p1 === 'C' || h?.p1 === 'B') && (h?.p2 === 'C' || h?.p2 === 'B'))
+    : [];
+  const playerMoves = validPairs.map((h) => h.p1);
+  const botMoves = validPairs.map((h) => h.p2);
+
+  const candidates = STRATEGIES.filter((s) => s.id !== actual).map((s) => {
+    let diffScore = 0;
+    for (let r = 0; r < botMoves.length; r++) {
+      const pC = s.cooperationProbability({
+        own: botMoves.slice(0, r),
+        other: playerMoves.slice(0, r)
+      });
+      diffScore += botMoves[r] === 'C' ? 1 - pC : pC;
+    }
+    return { id: s.id, family: s.family, diffScore };
+  });
+
+  const shuffled = shuffleWithRng(candidates, rng);
+  const picked = [];
+  const pickedIds = new Set();
+  const usedFamilies = new Set();
+  if (actualFamily) usedFamilies.add(actualFamily);
+
+  const take = (item) => {
+    if (picked.length >= 3 || pickedIds.has(item.id)) return;
+    picked.push(item.id);
+    pickedIds.add(item.id);
+    usedFamilies.add(item.family);
+  };
+
+  // Pass 1: distinguishable distractors from distinct families (excluding actual's family when possible)
+  for (const c of shuffled) {
+    if (picked.length >= 3) break;
+    if (c.diffScore >= 0.75 && !usedFamilies.has(c.family)) take(c);
+  }
+  // Pass 2: any remaining distinguishable distractors
+  for (const c of shuffled) {
+    if (picked.length >= 3) break;
+    if (c.diffScore >= 0.75 && !pickedIds.has(c.id)) take(c);
+  }
+  // Pass 3: fallback for very short/uniform matches, sorted by highest divergence
+  if (picked.length < 3) {
+    const byDiff = [...shuffled].sort((a, b) => b.diffScore - a.diffScore);
+    for (const c of byDiff) {
+      if (picked.length >= 3) break;
+      if (!pickedIds.has(c.id)) take(c);
+    }
+  }
+
+  return shuffleWithRng([actual, ...picked], rng);
+}

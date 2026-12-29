@@ -1,6 +1,6 @@
 import React from 'react';
-import { FlaskConical, AlertCircle, CheckCircle2, HelpCircle } from 'lucide-react';
-import type { Translations } from '../i18n';
+import { FlaskConical, AlertCircle, CheckCircle2, HelpCircle, Check, X } from 'lucide-react';
+import { formatStr, type Translations } from '../i18n';
 import type { LabAssessment } from '../types';
 
 interface LabSummaryScreenProps {
@@ -9,6 +9,10 @@ interface LabSummaryScreenProps {
 }
 
 export const LabSummaryScreen: React.FC<LabSummaryScreenProps> = ({ t, assessment }) => {
+  const guessedRows = assessment.opponentsFaced.filter((op) => typeof op.guessCorrect === 'boolean');
+  const guessedCount = guessedRows.length;
+  const correctCount = guessedRows.filter((op) => op.guessCorrect === true).length;
+
   const statusConfig = {
     supported: {
       label: t.labStatusSupported,
@@ -94,15 +98,47 @@ export const LabSummaryScreen: React.FC<LabSummaryScreenProps> = ({ t, assessmen
       </div>
 
       <div>
-        <div className="text-xs font-bold uppercase tracking-wider text-[#544E46] mb-2">
-          {t.labOpponentsHeading}
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#544E46]">
+            {t.labOpponentsHeading}
+          </div>
+          {guessedCount > 0 && (
+            <span
+              data-testid="lab-guess-score-pill"
+              className="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E5EFF7] text-[#1E40AF]"
+            >
+              {formatStr(t.labGuessScorePill, { correct: correctCount, total: guessedCount })}
+            </span>
+          )}
         </div>
         <ul className="divide-y divide-[#EDE6D6] m-0 p-0 list-none text-xs lg:text-sm font-mono-num">
           {assessment.opponentsFaced.map((op) => (
             <li key={op.match} className="py-2 flex items-center justify-between gap-2">
-              <span className="font-bold text-[#1B1916] truncate">
-                #{op.match} · {t.opponents[op.botId]?.name || op.botId}
-              </span>
+              <div className="flex items-center gap-2 min-w-0">
+                {guessedCount > 0 && (
+                  <span
+                    className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-black shrink-0 ${
+                      op.guessCorrect === true
+                        ? 'bg-[#E8F5EC] text-[#115E2E] border border-[#115E2E]/40'
+                        : op.guessCorrect === false
+                          ? 'bg-[#FDECEF] text-[#9B1823] border border-[#9B1823]/40'
+                          : 'bg-[#EDE6D6] text-[#3E3933]'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {op.guessCorrect === true ? (
+                      <Check className="w-3 h-3" strokeWidth={3} />
+                    ) : op.guessCorrect === false ? (
+                      <X className="w-3 h-3" strokeWidth={3} />
+                    ) : (
+                      '—'
+                    )}
+                  </span>
+                )}
+                <span className="font-bold text-[#1B1916] truncate">
+                  #{op.match} · {t.opponents[op.botId]?.name || op.botId}
+                </span>
+              </div>
               <span className="text-[#544E46] shrink-0">
                 {op.playerScore}–{op.oppScore} ({op.rounds}r)
               </span>

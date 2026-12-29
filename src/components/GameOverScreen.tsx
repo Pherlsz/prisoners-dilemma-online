@@ -3,6 +3,7 @@ import { Share2, Download, Link2, Check, X, Loader2, FlaskConical, BookOpen, Arr
 import { PlayerAvatar, OpponentAvatar, CoinIcon, getReactionMoods } from './Avatars';
 import { ModalDialog } from './ModalDialog';
 import { LabSummaryScreen } from './LabSummaryScreen';
+import { LabStrategyGuessCard } from './LabStrategyGuessCard';
 import { buildShareCardSpec, renderShareCardBlob } from '../utils/shareCard';
 import { trackTelemetryEvent } from '../utils/telemetry';
 import { formatStr, type Locale, type Translations } from '../i18n';
@@ -23,6 +24,7 @@ interface GameOverScreenProps {
   guideHref?: string;
   onLabNext?: () => void;
   onLabExit?: () => void;
+  onLabGuess?: (botId: string) => Promise<void>;
 }
 
 export const GameOverScreen: React.FC<GameOverScreenProps> = ({
@@ -39,7 +41,8 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
   onOpenGuide,
   guideHref = '/guide',
   onLabNext,
-  onLabExit
+  onLabExit,
+  onLabGuess
 }) => {
   const [shareOpen, setShareOpen] = useState(false);
   const [includeBot, setIncludeBot] = useState(false);
@@ -48,9 +51,13 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
   const [copied, setCopied] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [turingLoading, setTuringLoading] = useState(false);
+  const [labGuessLoading, setLabGuessLoading] = useState(false);
+  const [showLabSummary, setShowLabSummary] = useState(false);
 
   useEffect(() => {
     trackTelemetryEvent('result_rendered');
+    setShowLabSummary(false);
+    setLabGuessLoading(false);
   }, [data.matchId]);
 
   const isLab = data.mode === 'lab';
@@ -256,7 +263,9 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
               <div className="sticky-tape" />
               <div className="font-display text-base lg:text-2xl font-bold leading-none text-[#1B1916]">{t.stranger}</div>
               <div className="font-mono-num text-[11px] lg:text-sm font-semibold text-[#4A443C] truncate max-w-full mt-1">
-                {data.opponentAlias}
+                {isLab && data.labGuessReveal
+                  ? t.opponents[data.labGuessReveal.actualBotId]?.name || data.opponentAlias
+                  : data.opponentAlias}
               </div>
               <div className="w-[104px] h-[110px] lg:w-[172px] lg:h-[182px] my-2.5 flex items-end justify-center mascot-react">
                 <OpponentAvatar mood={moods.stranger} alt={t.stranger} />
@@ -290,44 +299,90 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
         {/* Right: Strategy Lab OR Turing Test + Rank + Actions */}
         <div className="flex flex-col gap-4 lg:gap-5">
           {isLab ? (
-            <>
-              {data.labAssessment ? (
+            data.labAssessment && (showLabSummary || isCancelled || !data.labGuessOptions?.length) ? (
+              <>
                 <LabSummaryScreen t={t} assessment={data.labAssessment} />
-              ) : (
-                <div className="surface-card p-5 lg:p-7 bg-[#E5EFF7] border-[#2553C7]/40 flex flex-col gap-2.5">
-                  <div className="flex items-center gap-2 text-xs lg:text-sm font-extrabold uppercase tracking-wider text-[#2553C7]">
-                    <FlaskConical className="w-4 h-4 lg:w-5 lg:h-5" strokeWidth={2.25} />
-                    <span>
-                      {t.labProgressLabel} {data.labProgress?.current ?? 1}/{data.labProgress?.total ?? 4}
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm lg:text-base font-medium text-[#1B1916] leading-relaxed m-0">
-                    {t.labSub}
-                  </p>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-3 pt-1">
-                {!data.labProgress?.completed && onLabNext && (
+                <div className="flex flex-col gap-3 pt-1">
                   <button
                     type="button"
-                    data-testid="lab-next-btn"
-                    onClick={onLabNext}
-                    className="play-btn w-full bg-[#2553C7] text-white py-3.5 lg:py-5 text-base lg:text-xl font-extrabold tracking-wide"
+                    data-testid="back-lobby-btn"
+                    onClick={onLabExit || onBackToLobby}
+                    className="pill-btn w-full py-3 lg:py-3.5 text-sm lg:text-base font-bold"
                   >
-                    {t.labNextMatch}
+                    {t.backToLobby}
                   </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {!isCancelled && data.labGuessOptions?.length && onLabGuess ? (
+                  <LabStrategyGuessCard
+                    t={t}
+                    progress={{
+                      current: data.labProgress?.current ?? 1,
+                      total: data.labProgress?.total ?? 4
+                    }}
+                    options={data.labGuessOptions}
+                    reveal={data.labGuessReveal || null}
+                    loading={labGuessLoading}
+                    onGuess={async (botId) => {
+                      if (labGuessLoading) return;
+                      setLabGuessLoading(true);
+                      try {
+                        await onLabGuess(botId);
+                      } finally {
+                        setLabGuessLoading(false);
+                      }
+                    }}
+                  />
+                ) : (
+                  <div className="surface-card p-5 lg:p-7 bg-[#E5EFF7] border-[#2553C7]/40 flex flex-col gap-2.5">
+                    <div className="flex items-center gap-2 text-xs lg:text-sm font-extrabold uppercase tracking-wider text-[#2553C7]">
+                      <FlaskConical className="w-4 h-4 lg:w-5 lg:h-5" strokeWidth={2.25} />
+                      <span>
+                        {t.labProgressLabel} {data.labProgress?.current ?? 1}/{data.labProgress?.total ?? 4}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm lg:text-base font-medium text-[#1B1916] leading-relaxed m-0">
+                      {t.labSub}
+                    </p>
+                  </div>
                 )}
-                <button
-                  type="button"
-                  data-testid="back-lobby-btn"
-                  onClick={onLabExit || onBackToLobby}
-                  className="pill-btn w-full py-3 lg:py-3.5 text-sm lg:text-base font-bold"
-                >
-                  {data.labProgress?.completed ? t.backToLobby : t.labExitBtn}
-                </button>
-              </div>
-            </>
+
+                <div className="flex flex-col gap-3 pt-1">
+                  {data.labProgress?.completed && data.labAssessment ? (
+                    <button
+                      type="button"
+                      data-testid="lab-summary-btn"
+                      onClick={() => setShowLabSummary(true)}
+                      className="play-btn w-full bg-[#2553C7] text-white py-3.5 lg:py-5 text-base lg:text-xl font-extrabold tracking-wide"
+                    >
+                      {t.labViewSummaryBtn}
+                    </button>
+                  ) : !data.labProgress?.completed && onLabNext ? (
+                    <button
+                      type="button"
+                      data-testid="lab-next-btn"
+                      onClick={onLabNext}
+                      className="play-btn w-full bg-[#2553C7] text-white py-3.5 lg:py-5 text-base lg:text-xl font-extrabold tracking-wide"
+                    >
+                      {formatStr(t.labNextMatch, {
+                        c: (data.labProgress?.current ?? 1) + 1,
+                        t: data.labProgress?.total ?? 4
+                      })}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    data-testid="back-lobby-btn"
+                    onClick={onLabExit || onBackToLobby}
+                    className="pill-btn w-full py-3 lg:py-3.5 text-sm lg:text-base font-bold"
+                  >
+                    {data.labProgress?.completed ? t.backToLobby : t.labExitBtn}
+                  </button>
+                </div>
+              </>
+            )
           ) : (
             <>
               {!isCancelled && !data.reveal && (

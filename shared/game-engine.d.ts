@@ -20,3 +20,8 @@ export declare function computeBayesianRankScore(
 export declare function sanitizeHandle(raw: unknown): string;
 export declare function isValidHandleFormat(handle: string): boolean;
 export declare function resolveStrategyId(id: string): string;
+export declare function pickLabGuessCandidates(
+  actualBotId: string,
+  history?: Array<{ p1: string; p2: string }>,
+  rng?: () => number
+): string[];
