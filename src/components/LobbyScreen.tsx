@@ -216,7 +216,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 
         {/* RIGHT: Secondary Panel (Ranking / Rules / Theory) */}
         <section className="surface-card p-5 sm:p-6 lg:p-8 flex flex-col min-w-0 lg:min-h-[580px]">
-          <nav className="flex items-center gap-6 lg:gap-8 border-b border-[#DDD4C2] mb-5" aria-label="Sections">
+          <div
+            role="tablist"
+            aria-label="Sections"
+            className="flex items-center gap-6 lg:gap-8 border-b border-[#DDD4C2] mb-5"
+          >
             {([
               { id: 'ranking', label: t.tabRank },
               { id: 'rules', label: t.tabRules },
@@ -226,7 +230,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               return (
                 <button
                   key={tab.id}
+                  id={`lobby-tab-${tab.id}`}
+                  role="tab"
                   type="button"
+                  aria-selected={active}
+                  aria-controls={`lobby-panel-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
                   className={`pb-3.5 -mb-[1.5px] text-sm lg:text-base font-bold transition-colors border-b-2 cursor-pointer ${
                     active
@@ -238,200 +246,238 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 </button>
               );
             })}
-          </nav>
+          </div>
 
           {/* TAB 1: Ranking */}
-          {activeTab === 'ranking' && (
-            <div className="flex flex-col flex-1">
-              <div className="flex items-center justify-between text-xs lg:text-[13px] font-bold uppercase tracking-wider text-[#544E46] pb-3 border-b border-[#EDE6D6]">
-                <span>{t.bestPlayers}</span>
-                <span>{t.coinsPerRound}</span>
-              </div>
-
-              {leaderboardLoading ? (
-                <div className="flex flex-col gap-3 py-4" aria-label={t.loadingLabel}>
-                  {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="h-10 rounded-xl bg-[#EDE6D6]/70 animate-pulse" />
-                  ))}
-                </div>
-              ) : leaderboard.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center py-14 text-center text-sm font-medium text-[#544E46]">
-                  {t.emptyLeaderboard}
-                </div>
-              ) : (
-                <ul className="divide-y divide-[#EDE6D6] m-0 p-0 list-none">
-                  {leaderboard.map((entry, idx) => {
-                    const pos = idx + 1;
-                    const isMe = userHandle && entry.handle === userHandle;
-                    return (
-                      <li
-                        key={entry.handle}
-                        className={`flex items-center justify-between py-3 lg:py-3.5 px-2.5 -mx-2.5 rounded-xl transition-colors ${
-                          isMe ? 'bg-[#FDF5CC]' : 'hover:bg-[#F6F2E7]/80'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`font-mono-num text-xs lg:text-sm font-bold w-6 text-right shrink-0 ${
-                              pos === 1 ? 'text-[#7A5600]' : 'text-[#544E46]'
-                            }`}
-                          >
-                            {pos}
-                          </span>
-                          <span className="font-mono-num text-sm lg:text-base font-bold truncate text-[#1B1916]">
-                            @{entry.handle}
-                          </span>
-                        </div>
-                        <div className="flex items-baseline gap-4 shrink-0 font-mono-num">
-                          <span className="text-xs text-[#544E46]">
-                            {entry.matches} {t.matchesShort}
-                          </span>
-                          <span className="text-base lg:text-lg font-bold text-[#1B1916] w-14 text-right">
-                            {entry.avg.toFixed(2)}
-                          </span>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+          <div
+            id="lobby-panel-ranking"
+            role="tabpanel"
+            aria-labelledby="lobby-tab-ranking"
+            hidden={activeTab !== 'ranking'}
+            className={activeTab === 'ranking' ? 'flex flex-col flex-1' : 'hidden'}
+          >
+            <div className="flex items-center justify-between text-xs lg:text-[13px] font-bold uppercase tracking-wider text-[#544E46] pb-3 border-b border-[#EDE6D6]">
+              <span>{t.bestPlayers}</span>
+              <span>{t.coinsPerRound}</span>
             </div>
-          )}
 
-          {/* TAB 2: Rules */}
-          {activeTab === 'rules' && (
-            <div className="flex flex-col gap-5">
-              <div>
-                <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-3 mt-0">
-                  {t.rulesCopy.payoffHeading}
-                </h2>
-                <div className="border-2 border-[#1B1916] rounded-xl overflow-hidden">
-                  <div className="grid grid-cols-[84px_1fr_1fr] sm:grid-cols-[96px_1fr_1fr] text-center text-xs sm:text-sm lg:text-base">
-                    <div className="bg-[#EDE6D6] border-b border-r border-[#DDD4C2] p-2.5 font-semibold text-[#544E46]">
-                      {t.moveHeader}
-                    </div>
-                    <div className="bg-[#E6F4EB] border-b border-r border-[#DDD4C2] p-2.5 font-bold text-[#1D773F]">
-                      {t.themCoop}
-                    </div>
-                    <div className="bg-[#FCE8EA] border-b border-[#DDD4C2] p-2.5 font-bold text-[#A51D28]">
-                      {t.themBetray}
-                    </div>
-
-                    <div className="bg-[#E6F4EB] border-b border-r border-[#DDD4C2] p-2.5 font-bold text-[#1D773F] whitespace-pre-line flex items-center justify-center">
-                      {t.youCoop}
-                    </div>
-                    <div className="bg-white border-b border-r border-[#EDE6D6] p-3 lg:p-3.5">
-                      <div className="font-mono-num text-sm lg:text-lg font-bold text-[#1D773F]">+3 / +3</div>
-                      <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.CC}</div>
-                    </div>
-                    <div className="bg-white border-b border-[#EDE6D6] p-3 lg:p-3.5">
-                      <div className="font-mono-num text-sm lg:text-lg font-bold">
-                        <span className="text-[#C92532]">0</span> / <span className="text-[#1B1916]">+5</span>
-                      </div>
-                      <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.CB}</div>
-                    </div>
-
-                    <div className="bg-[#FCE8EA] border-r border-[#DDD4C2] p-2.5 font-bold text-[#A51D28] whitespace-pre-line flex items-center justify-center">
-                      {t.youBetray}
-                    </div>
-                    <div className="bg-white border-r border-[#EDE6D6] p-3 lg:p-3.5">
-                      <div className="font-mono-num text-sm lg:text-lg font-bold">
-                        <span className="text-[#1B1916]">+5</span> / <span className="text-[#C92532]">0</span>
-                      </div>
-                      <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.BC}</div>
-                    </div>
-                    <div className="bg-white p-3 lg:p-3.5">
-                      <div className="font-mono-num text-sm lg:text-lg font-bold text-[#C92532]">+1 / +1</div>
-                      <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.BB}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <dl className="divide-y divide-[#EDE6D6] border-t border-[#DDD4C2] m-0">
-                {t.rulesCopy.items.map((item) => (
-                  <div key={item.title} className="py-3.5 grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-1 sm:gap-4">
-                    <dt className="text-sm lg:text-[15px] font-bold text-[#1B1916]">{item.title}</dt>
-                    <dd className="text-sm lg:text-[15px] text-[#4C4740] leading-relaxed m-0">{item.body}</dd>
-                  </div>
+            {leaderboardLoading ? (
+              <div className="flex flex-col gap-3 py-4" aria-label={t.loadingLabel}>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="h-10 rounded-xl bg-[#EDE6D6]/70 animate-pulse" />
                 ))}
-              </dl>
-            </div>
-          )}
+              </div>
+            ) : leaderboard.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center py-14 text-center text-sm font-medium text-[#544E46]">
+                {t.emptyLeaderboard}
+              </div>
+            ) : (
+              <ul className="divide-y divide-[#EDE6D6] m-0 p-0 list-none">
+                {leaderboard.map((entry, idx) => {
+                  const pos = idx + 1;
+                  const isMe = userHandle && entry.handle === userHandle;
+                  return (
+                    <li
+                      key={entry.handle}
+                      className={`flex items-center justify-between py-3 lg:py-3.5 px-2.5 -mx-2.5 rounded-xl transition-colors ${
+                        isMe ? 'bg-[#FDF5CC]' : 'hover:bg-[#F6F2E7]/80'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`font-mono-num text-xs lg:text-sm font-bold w-6 text-right shrink-0 ${
+                            pos === 1 ? 'text-[#7A5600]' : 'text-[#544E46]'
+                          }`}
+                        >
+                          {pos}
+                        </span>
+                        <span className="font-mono-num text-sm lg:text-base font-bold truncate text-[#1B1916]">
+                          @{entry.handle}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-4 shrink-0 font-mono-num">
+                        <span className="text-xs text-[#544E46]">
+                          {entry.matches} {t.matchesShort}
+                        </span>
+                        <span className="text-base lg:text-lg font-bold text-[#1B1916] w-14 text-right">
+                          {entry.avg.toFixed(2)}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
 
-          {/* TAB 3: Theory */}
-          {activeTab === 'theory' && (
-            <article className="flex flex-col gap-5 text-sm lg:text-base leading-[1.75] text-[#35312C]">
-              <section>
-                <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
-                  {t.theoryCopy.trapHeading}
-                </h2>
-                <p className="m-0">{t.theoryCopy.trapBody}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-6 py-2.5 border-y border-[#EDE6D6] font-mono-num text-sm lg:text-base">
-                  <span className="flex items-center gap-2">
-                    <strong className="text-[#1D773F]">+3 / +3</strong>
-                    <span className="font-sans text-xs lg:text-sm font-medium text-[#544E46]">{t.theoryCopy.compareMutual}</span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <strong className="text-[#C92532]">+1 / +1</strong>
-                    <span className="font-sans text-xs lg:text-sm font-medium text-[#544E46]">{t.theoryCopy.compareDefect}</span>
-                  </span>
+          {/* TAB 2: Rules (kept mounted for SEO/GEO crawling) */}
+          <div
+            id="lobby-panel-rules"
+            role="tabpanel"
+            aria-labelledby="lobby-tab-rules"
+            hidden={activeTab !== 'rules'}
+            className={activeTab === 'rules' ? 'flex flex-col gap-5' : 'hidden'}
+          >
+            <div>
+              <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-3 mt-0">
+                {t.rulesCopy.payoffHeading}
+              </h2>
+              <div className="border-2 border-[#1B1916] rounded-xl overflow-hidden">
+                <div className="grid grid-cols-[84px_1fr_1fr] sm:grid-cols-[96px_1fr_1fr] text-center text-xs sm:text-sm lg:text-base">
+                  <div className="bg-[#EDE6D6] border-b border-r border-[#DDD4C2] p-2.5 font-semibold text-[#544E46]">
+                    {t.moveHeader}
+                  </div>
+                  <div className="bg-[#E6F4EB] border-b border-r border-[#DDD4C2] p-2.5 font-bold text-[#1D773F]">
+                    {t.themCoop}
+                  </div>
+                  <div className="bg-[#FCE8EA] border-b border-[#DDD4C2] p-2.5 font-bold text-[#A51D28]">
+                    {t.themBetray}
+                  </div>
+
+                  <div className="bg-[#E6F4EB] border-b border-r border-[#DDD4C2] p-2.5 font-bold text-[#1D773F] whitespace-pre-line flex items-center justify-center">
+                    {t.youCoop}
+                  </div>
+                  <div className="bg-white border-b border-r border-[#EDE6D6] p-3 lg:p-3.5">
+                    <div className="font-mono-num text-sm lg:text-lg font-bold text-[#1D773F]">+3 / +3</div>
+                    <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.CC}</div>
+                  </div>
+                  <div className="bg-white border-b border-[#EDE6D6] p-3 lg:p-3.5">
+                    <div className="font-mono-num text-sm lg:text-lg font-bold">
+                      <span className="text-[#C92532]">0</span> / <span className="text-[#1B1916]">+5</span>
+                    </div>
+                    <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.CB}</div>
+                  </div>
+
+                  <div className="bg-[#FCE8EA] border-r border-[#DDD4C2] p-2.5 font-bold text-[#A51D28] whitespace-pre-line flex items-center justify-center">
+                    {t.youBetray}
+                  </div>
+                  <div className="bg-white border-r border-[#EDE6D6] p-3 lg:p-3.5">
+                    <div className="font-mono-num text-sm lg:text-lg font-bold">
+                      <span className="text-[#1B1916]">+5</span> / <span className="text-[#C92532]">0</span>
+                    </div>
+                    <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.BC}</div>
+                  </div>
+                  <div className="bg-white p-3 lg:p-3.5">
+                    <div className="font-mono-num text-sm lg:text-lg font-bold text-[#C92532]">+1 / +1</div>
+                    <div className="text-[11px] lg:text-xs text-[#544E46] mt-0.5">{t.outcomes.BB}</div>
+                  </div>
                 </div>
-              </section>
+              </div>
+            </div>
 
-              <section>
-                <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
-                  {t.theoryCopy.hiddenHeading}
-                </h2>
-                <p className="m-0">{t.theoryCopy.hiddenBody}</p>
-              </section>
+            <dl className="divide-y divide-[#EDE6D6] border-t border-[#DDD4C2] m-0">
+              {t.rulesCopy.items.map((item) => (
+                <div key={item.title} className="py-3.5 grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-1 sm:gap-4">
+                  <dt className="text-sm lg:text-[15px] font-bold text-[#1B1916]">{item.title}</dt>
+                  <dd className="text-sm lg:text-[15px] text-[#4C4740] leading-relaxed m-0">{item.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-              <section>
-                <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
-                  {t.theoryCopy.axelrodHeading}
-                </h2>
-                <p className="m-0">{t.theoryCopy.axelrodBody}</p>
-              </section>
-
-              <footer className="pt-4 border-t border-[#DDD4C2] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs lg:text-sm">
-                <span className="font-bold uppercase tracking-wider text-[11px] text-[#544E46]">
-                  {t.theoryCopy.linksLabel}
+          {/* TAB 3: Theory (kept mounted for SEO/GEO crawling) */}
+          <article
+            id="lobby-panel-theory"
+            role="tabpanel"
+            aria-labelledby="lobby-tab-theory"
+            hidden={activeTab !== 'theory'}
+            className={activeTab === 'theory' ? 'flex flex-col gap-5 text-sm lg:text-base leading-[1.75] text-[#35312C]' : 'hidden'}
+          >
+            <section>
+              <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
+                {t.theoryCopy.trapHeading}
+              </h2>
+              <p className="m-0">{t.theoryCopy.trapBody}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-6 py-2.5 border-y border-[#EDE6D6] font-mono-num text-sm lg:text-base">
+                <span className="flex items-center gap-2">
+                  <strong className="text-[#1D773F]">+3 / +3</strong>
+                  <span className="font-sans text-xs lg:text-sm font-medium text-[#544E46]">{t.theoryCopy.compareMutual}</span>
                 </span>
-                <a
-                  href="https://ncase.me/trust/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#1B1916] hover:text-[#1D773F] underline underline-offset-4 decoration-[#C9C0B0] hover:decoration-[#1D773F]"
-                >
-                  The Evolution of Trust (Nicky Case)
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href="https://www.youtube.com/watch?v=mScpHTIi-kM"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#1B1916] hover:text-[#1D773F] underline underline-offset-4 decoration-[#C9C0B0] hover:decoration-[#1D773F]"
-                >
-                  Veritasium: Game Theory
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </footer>
-            </article>
-          )}
+                <span className="flex items-center gap-2">
+                  <strong className="text-[#C92532]">+1 / +1</strong>
+                  <span className="font-sans text-xs lg:text-sm font-medium text-[#544E46]">{t.theoryCopy.compareDefect}</span>
+                </span>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
+                {t.theoryCopy.hiddenHeading}
+              </h2>
+              <p className="m-0">{t.theoryCopy.hiddenBody}</p>
+            </section>
+
+            <section>
+              <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
+                {t.theoryCopy.axelrodHeading}
+              </h2>
+              <p className="m-0">{t.theoryCopy.axelrodBody}</p>
+            </section>
+
+            <footer className="pt-4 border-t border-[#DDD4C2] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs lg:text-sm">
+              <span className="font-bold uppercase tracking-wider text-[11px] text-[#544E46]">
+                {t.theoryCopy.linksLabel}
+              </span>
+              <a
+                href="https://ncase.me/trust/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[#1B1916] hover:text-[#1D773F] underline underline-offset-4 decoration-[#C9C0B0] hover:decoration-[#1D773F]"
+              >
+                The Evolution of Trust (Nicky Case)
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://www.youtube.com/watch?v=mScpHTIi-kM"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[#1B1916] hover:text-[#1D773F] underline underline-offset-4 decoration-[#C9C0B0] hover:decoration-[#1D773F]"
+              >
+                Veritasium: Game Theory
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </footer>
+          </article>
         </section>
       </div>
 
-      {/* Subtle LGPD / ECA Digital Privacy & Terms Footer */}
-      <footer className="mt-auto pt-5 pb-2 flex items-center justify-center">
-        <button
-          type="button"
+      {/* Subtle Privacy/Terms & Localized SEO Links Footer */}
+      <footer className="mt-auto pt-5 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5">
+        <a
+          href="/terms"
           data-testid="privacy-btn"
-          onClick={onOpenPrivacy}
-          className="inline-flex items-center gap-1.5 text-xs lg:text-sm font-semibold text-[#544E46] hover:text-[#1B1916] underline underline-offset-4 decoration-[#C9C0B0] hover:decoration-[#1B1916] py-2 px-3 rounded-lg transition-colors cursor-pointer"
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenPrivacy();
+          }}
+          className="inline-flex items-center gap-1.5 text-xs lg:text-sm font-semibold text-[#544E46] hover:text-[#1B1916] underline underline-offset-4 decoration-[#C9C0B0] hover:decoration-[#1B1916] py-2 px-3 rounded-lg transition-colors"
         >
-          <ShieldCheck className="w-4 h-4 text-[#1D773F]" strokeWidth={2.25} />
+          <ShieldCheck className="w-4 h-4 text-[#1D773F]" strokeWidth={2.25} aria-hidden="true" />
           <span>{t.privacyBtn}</span>
-        </button>
+        </a>
+
+        <nav aria-label="Languages" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-[11px] lg:text-xs font-semibold text-[#544E46]">
+          {(['en', 'pt', 'es', 'fr', 'de', 'ja', 'ko', 'zh'] as const).map((loc) => {
+            const href = loc === 'en' ? '/' : `/${loc}`;
+            const isActive = locale === loc;
+            return (
+              <a
+                key={loc}
+                href={href}
+                hrefLang={loc === 'pt' ? 'pt-BR' : loc === 'zh' ? 'zh-Hans' : loc}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onChangeLocale(loc);
+                }}
+                className={`px-2 py-1.5 rounded-md transition-colors ${
+                  isActive ? 'text-[#1B1916] font-extrabold underline underline-offset-4' : 'text-[#544E46] hover:text-[#1B1916]'
+                }`}
+              >
+                {loc.toUpperCase()}
+              </a>
+            );
+          })}
+        </nav>
       </footer>
 
       {/* Strategy Lab Campaign Length Picker Modal */}

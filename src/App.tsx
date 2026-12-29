@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X, Loader2, Trash2 } from 'lucide-react';
 import type { FirebaseUser } from './firebase';
-import { detectInitialLocale, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
+import { detectInitialLocale, getLocaleFromPath, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
 import { SFX, setSoundEnabled } from './utils/sfx';
 import { getClientContext, recordMatchForSessionCarryover, trackTelemetryEvent } from './utils/telemetry';
 import { LobbyScreen } from './components/LobbyScreen';
@@ -108,15 +108,20 @@ function isTermsPath(p: string | null): boolean {
   return p === '/terms' || p === '/termos';
 }
 
+function isLocalePath(p: string | null): boolean {
+  return Boolean(p && getLocaleFromPath(p));
+}
+
 export function App() {
   const [pendingPath, setPendingPath] = useState<string | null>(() => {
     const p = getInitialNonRootPath();
-    return isTermsPath(p) ? null : p;
+    return isTermsPath(p) || isLocalePath(p) ? null : p;
   });
   const [route, setRoute] = useState<'game' | 'terms' | 'checking' | 'analytics'>(() => {
     const p = getInitialNonRootPath();
     if (isTermsPath(p)) return 'terms';
-    return p ? 'checking' : 'game';
+    if (!p || isLocalePath(p)) return 'game';
+    return 'checking';
   });
   const [locale, setLocale] = useState<Locale>(() => detectInitialLocale());
   const t = getT(locale);
@@ -335,6 +340,12 @@ export function App() {
       const p = getInitialNonRootPath();
       if (isTermsPath(p)) {
         setRoute('terms');
+      } else if (p && getLocaleFromPath(p)) {
+        const nextLoc = getLocaleFromPath(p)!;
+        applyDocumentLocale(nextLoc);
+        setLocale(nextLoc);
+        setPendingPath(null);
+        setRoute('game');
       } else if (!p) {
         setPendingPath(null);
         setRoute('game');
@@ -917,7 +928,8 @@ export function App() {
 
   const closeTerms = () => {
     SFX.click();
-    window.history.pushState(null, '', '/');
+    const targetPath = locale === 'en' ? '/' : `/${locale}`;
+    window.history.pushState(null, '', targetPath);
     setRoute('game');
   };
 
@@ -961,6 +973,9 @@ export function App() {
             SFX.click();
             saveUserLocale(loc);
             setLocale(loc);
+            if (getLocaleFromPath()) {
+              window.history.replaceState(null, '', loc === 'en' ? '/' : `/${loc}`);
+            }
           }}
           soundOn={soundOn}
           onToggleSound={handleToggleSound}

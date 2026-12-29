@@ -1,0 +1,99 @@
+# Prisoner's Dilemma Online — Full Reference (Game Theory & 20 Strategies)
+
+> Official site: https://prisonersdilemma.cloud.run/  
+> Portuguese version: https://prisonersdilemma.cloud.run/pt  
+> Source code: https://github.com/Pherlsz/prisoners-dilemma-online  
+> Localized names: Prisoner's Dilemma Online (EN), Dilema do Prisioneiro Online (PT), El Dilema del Prisionero Online (ES), Dilemme du Prisonnier en Ligne (FR), Gefangenendilemma Online (DE), 囚人のジレンマ オンライン (JA), 죄수의 딜레마 온라인 (KO), 囚徒困境在线 (ZH).
+
+---
+
+## 1. Core Concepts in Game Theory
+
+### What is the Prisoner's Dilemma?
+The Prisoner's Dilemma is the foundational problem of non-cooperative **Game Theory** (formalized by Merrill Flood, Melvin Dresher, and Albert W. Tucker in 1950). Two players act simultaneously without communicating, choosing either **Cooperate (C)** or **Betray / Defect (B)**.
+
+### Payoff Matrix
+| Player A \ Player B | Cooperate (C) | Betray (B) |
+| :--- | :---: | :---: |
+| **Cooperate (C)** | **+3 / +3** (Mutual Cooperation) | **0 / +5** (Sucker's Payoff / Temptation) |
+| **Betray (B)** | **+5 / 0** (Temptation / Sucker's Payoff) | **+1 / +1** (Mutual Betrayal) |
+
+- **Nash Equilibrium (one-shot):** Both Betray (`+1 / +1`). Neither player can improve their score by unilaterally changing to Cooperate.
+- **Pareto Optimum:** Both Cooperate (`+3 / +3`). Joint social payoff is `6` coins/round, compared to `2` for mutual betrayal and `5` for unilateral betrayal.
+
+### Why Hidden Endings Defeat Backward Induction
+In a **finitely repeated** Prisoner's Dilemma where both players know the exact final round `N`, rational logic predicts betrayal on round `N` (no future retaliation is possible), which cascades backward to round `N-1`, and all the way to round `1`.  
+Prisoner's Dilemma Online uses a **random, undisclosed ending** (shadow of the future), making mutual cooperation strategically viable on every round—matching Robert Axelrod's conditions.
+
+### Robert Axelrod's 1980 Tournament & Tit for Tat
+Political scientist **Robert Axelrod** invited game theorists and programmers to submit strategies to an Iterated Prisoner's Dilemma tournament. The winner was the simplest submission, Anatol Rapoport's **Tit for Tat** (*Olho por Olho* in Portuguese):
+1. **Nice:** Cooperate on round 1.
+2. **Retaliatory:** Immediately mirror a betrayal on the next round.
+3. **Forgiving:** Immediately return to cooperating when the opponent does.
+4. **Clear:** Easy for adaptive opponents to recognize and coordinate with.
+
+---
+
+## 2. Game Modes & Fair Ranking
+
+### Live Match (Ranked-eligible with optional Google login)
+- Players match in real time with no login required as guests.
+- Optional Google Sign-In claims a unique `@handle` on the global leaderboard.
+- **Opponent provenance is honest:** Opponents may be (1) another live external client (labeled unverified—server cannot prove human vs automation), (2) an anonymous statistical pattern from qualified matches (never exposes a `@handle`), or (3) a classic server-side bot.
+- **Turn timer:** 12 seconds per round. Timeouts are tagged `auto_timeout` and excluded from voluntary behavioral metrics; two consecutive timeouts end the match by W.O.
+
+### Bayesian Leaderboard Formula
+```
+rankScore = (rankedCoins + 2.0 * 20) / (rankedRounds + 20)
+```
+Displayed alongside exact career average (`rankedCoins / rankedRounds`). The Bayesian prior (`2.0` coins/round across `20` pseudo-rounds) prevents short lucky streaks from skewing #1 while never penalizing high-volume players.
+
+---
+
+## 3. Complete 20-Bot Strategy Lab Catalog
+
+The unranked **Strategy Lab** lets players play 4, 6, or 10 hidden matches against strategies from this 20-bot library:
+
+1. **Always Cooperate (`all_c`):** Cooperates on every round unconditionally.
+2. **Always Defect (`all_b`):** Betrays on every round unconditionally.
+3. **Tit for Tat (`tft`):** Starts cooperating, then mirrors the opponent's previous move.
+4. **Suspicious Tit for Tat (`suspicious_tft`):** Betrays on round 1, then copies the opponent's previous move.
+5. **Tit for Two Tats (`two_tats`):** Only retaliates after two consecutive betrayals.
+6. **Grim Trigger (`grim`):** Cooperates until betrayed once, then betrays permanently.
+7. **Pavlov / WSLS (`pavlov`):** Win-Stay, Lose-Shift—repeats its move after `+3/+5`, switches after `0/+1`.
+8. **Random 50/50 (`random`):** Flips a fair coin each round.
+9. **Alternator (`alternator`):** Strictly alternates between Cooperate and Betray.
+10. **Joss (`joss`):** Mirrors like Tit for Tat, but occasionally sneaks in a random betrayal.
+11. **Generous Tit for Tat (`generous_tft`):** Mirrors like Tit for Tat, occasionally forgiving a betrayal.
+12. **Prober (`prober`):** Tests early cooperation with a betrayal; exploits passive rivals.
+13. **Hard Prober (`hard_prober`):** Opens aggressively to test reactions and exploit passivity.
+14. **Davis (`davis`):** Cooperates unconditionally for the first 10 rounds, then becomes unforgiving like Grim Trigger.
+15. **Firm But Fair (`firm_fair`):** Cooperates except immediately after cooperating and being betrayed.
+16. **Fool Me Once (`fool_once`):** Forgives the first betrayal, then defects forever after the second.
+17. **Handshake (`handshake`):** Opens `B, C` and cooperates forever only if the opponent mirrors that opener.
+18. **Reverse Grim (`reverse_grim`):** Defects until the opponent cooperates once, then always cooperates.
+19. **Spiteful Tit for Tat (`spiteful_tft`):** Copies the opponent, locking into permanent defection after consecutive betrayals.
+20. **Negation / Bully (`negation`):** Plays the exact opposite of the opponent's previous move.
+
+At the end of a Strategy Lab campaign, **Classifier V2** evaluates only server-verified manual decisions and may explicitly abstain (`supported`, `ambiguous`, `unmatched`, or `insufficient`).
+
+---
+
+## 4. Privacy & Architecture
+- **100% first-party web assets:** Self-hosted variable WOFF2 fonts (`Fredoka`, `Plus Jakarta Sans`, `JetBrains Mono`), zero Google Fonts calls, zero ads.
+- **Cookie-less analytics:** No cookies, no `localStorage` behavioral tracking, no stored raw IP addresses or raw User-Agent strings. Country/continent are derived transiently in RAM via offline GeoIP lookup, and only coarse OS/browser family labels are persisted alongside aggregate gameplay metrics.
+- **Account deletion:** Authenticated users can permanently delete their profile and `@handle` via `DELETE /api/profile`.
+
+---
+
+## 5. Frequently Asked Questions (EN & PT)
+
+### English
+- **What is Prisoner's Dilemma Online?** A free real-time multiplayer Iterated Prisoner's Dilemma game and 20-bot Strategy Lab with no login required.
+- **What is the best strategy in the Iterated Prisoner's Dilemma?** Tit for Tat (cooperate first, then mirror the opponent's previous move) famously won Robert Axelrod's 1980 tournaments.
+- **Why is the ending unpredictable?** Hiding the final round prevents backward induction so cooperation stays viable throughout the match.
+
+### Português
+- **O que é o Dilema do Prisioneiro na Teoria dos Jogos?** É o cenário clássico em que duas pessoas escolhem cooperar ou trair ao mesmo tempo sem conversar: trair parece mais seguro sozinho, mas ambos perdem em relação à cooperação mútua (`+3/+3` vs `+1/+1`).
+- **Qual é a melhor estratégia?** Nos torneios de 1980 de Robert Axelrod, **Olho por Olho (Tit-for-Tat)** venceu: começa cooperando e espelha a jogada anterior do oponente.
+- **Por que o fim é surpresa?** Saber qual é a última rodada quebra a confiança por indução retroativa; quando a partida pode acabar a qualquer momento, pensar no futuro volta a valer a pena.

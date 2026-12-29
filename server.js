@@ -36,6 +36,7 @@ import {
 } from './shared/game-engine.js';
 import geoip from 'geoip-country';
 import { resolveGeoFromTimezone, getContinentForCountry, getTimeBucket } from './shared/geo-tz.js';
+import { PATH_TO_LOCALE, renderLocalizedHtml } from './shared/seo-meta.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -3520,8 +3521,28 @@ app.post('/api/telemetry/event', telemetryLimiter, async (req, res) => {
    ============================================================================ */
 const distDir = path.join(__dirname, 'dist');
 if (fs.existsSync(distDir)) {
+  const baseHtmlPath = path.join(distDir, 'index.html');
+  const localizedHtmlCache = new Map();
+  if (fs.existsSync(baseHtmlPath)) {
+    const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
+    for (const loc of ['en', 'pt', 'es', 'fr', 'de', 'ja', 'ko', 'zh']) {
+      localizedHtmlCache.set(loc, renderLocalizedHtml(baseHtml, loc));
+    }
+  }
+
+  const sendLocalizedHtml = (res, locale) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    const html = localizedHtmlCache.get(locale) || localizedHtmlCache.get('en');
+    if (html) {
+      return res.send(html);
+    }
+    return res.sendFile(baseHtmlPath);
+  };
+
   app.use(
     express.static(distDir, {
+      index: false,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
           res.setHeader('Cache-Control', 'no-cache');
@@ -3541,6 +3562,7 @@ if (fs.existsSync(distDir)) {
           res.setHeader('Cache-Control', 'public, max-age=31536000');
         } else if (
           filePath.endsWith('llms.txt') ||
+          filePath.endsWith('llms-full.txt') ||
           filePath.endsWith('robots.txt') ||
           filePath.endsWith('sitemap.xml') ||
           filePath.endsWith('manifest.webmanifest')
@@ -3550,12 +3572,23 @@ if (fs.existsSync(distDir)) {
       }
     })
   );
+
+  app.get('/', (_req, res) => sendLocalizedHtml(res, 'en'));
+  app.get(/^\/(pt|es|fr|de|ja|ko|zh)\/?$/, (req, res) => {
+    const cleanPath = (req.path || '/').replace(/\/+$/, '').toLowerCase();
+    const loc = PATH_TO_LOCALE[cleanPath] || 'en';
+    return sendLocalizedHtml(res, loc);
+  });
+
   app.get('/{*splat}', (req, res) => {
-    res.setHeader('Cache-Control', 'no-cache');
-    if (req.path !== '/' && req.path !== '/terms') {
+    const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
+    const isIndexable =
+      cleanPath === '/' || cleanPath === '/terms' || Boolean(PATH_TO_LOCALE[cleanPath.toLowerCase()]);
+    if (!isIndexable) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
-    res.sendFile(path.join(distDir, 'index.html'));
+    const loc = PATH_TO_LOCALE[cleanPath.toLowerCase()] || 'en';
+    return sendLocalizedHtml(res, loc);
   });
 }
 

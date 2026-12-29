@@ -17,7 +17,21 @@ export type Translations = BaseTranslations & ExtraTranslations;
 
 const LOCALE_STORAGE_KEY = 'trustfold_locale';
 
+export function getLocaleFromPath(pathname?: string): Locale | null {
+  const clean = (pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/'))
+    .replace(/\/+$/, '')
+    .toLowerCase();
+  const code = clean.slice(1) as Locale;
+  if (clean.startsWith('/') && SUPPORTED_LOCALES.includes(code) && code !== 'en') {
+    return code;
+  }
+  return null;
+}
+
 export function detectInitialLocale(): Locale {
+  const fromPath = getLocaleFromPath();
+  if (fromPath) return fromPath;
+
   try {
     const saved = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
     if (saved && SUPPORTED_LOCALES.includes(saved)) return saved;
@@ -48,6 +62,10 @@ export function applyDocumentLocale(locale: Locale) {
   const htmlLang = locale === 'pt' ? 'pt-BR' : locale === 'zh' ? 'zh-CN' : locale;
   document.documentElement.lang = htmlLang;
   document.title = EXTRA_TRANSLATIONS[locale].pageTitle;
+  const descEl = document.querySelector('meta[name="description"]');
+  if (descEl) {
+    descEl.setAttribute('content', TRANSLATIONS[locale].tagline);
+  }
 }
 
 export function saveUserLocale(locale: Locale) {
