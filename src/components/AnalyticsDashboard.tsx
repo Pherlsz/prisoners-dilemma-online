@@ -83,6 +83,7 @@ interface OverviewData {
     lobby_view?: number;
     queue_join?: number;
     queue_cancel?: number;
+    guide_open?: number;
     share_open: number;
     share_native: number;
     share_download_png: number;
@@ -197,6 +198,7 @@ const FUNNEL_LABELS: Array<{ key: keyof OverviewData['funnel']; label: string; c
   { key: 'lobby_view', label: 'Visitas no Lobby', color: 'bg-[#544E46]' },
   { key: 'queue_join', label: 'Entrou na fila', color: 'bg-[#2553C7]' },
   { key: 'queue_cancel', label: 'Cancelou fila', color: 'bg-[#C92532]' },
+  { key: 'guide_open', label: 'Abriu guia de teoria', color: 'bg-[#1D773F]' },
   { key: 'share_open', label: 'Abriu modal de share', color: 'bg-[#F9D63B]' },
   { key: 'share_native', label: 'Share nativo (OS)', color: 'bg-[#1D773F]' },
   { key: 'share_download_png', label: 'Baixou PNG Stories', color: 'bg-[#2553C7]' },

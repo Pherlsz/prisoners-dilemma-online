@@ -40,6 +40,9 @@ export interface ExtraTranslations {
   retryBtn: string;
   gameOverFallbackNotice: string;
   backToGame: string;
+  guideCtaText: string;
+  guideCtaAction: string;
+  guideFooterLink: string;
 }
 
 export const BOT_OPPONENTS_EN: Record<string, { name: string; desc: string }> = {
@@ -102,7 +105,7 @@ export const BOT_OPPONENTS_PT: Record<string, { name: string; desc: string }> = 
 
 export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
   pt: {
-    pageTitle: 'Dilema do Prisioneiro Online — Você confiaria em um desconhecido?',
+    pageTitle: "Dilema do Prisioneiro Online — Jogo de Teoria dos Jogos",
     muteSound: 'Silenciar som',
     unmuteSound: 'Ativar som',
     selectLanguage: 'Selecionar idioma',
@@ -140,10 +143,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconectando à partida...',
     retryBtn: 'Tentar novamente',
     gameOverFallbackNotice: 'Não foi possível carregar os gráficos da tela final, mas seu resultado oficial está salvo abaixo.',
-    backToGame: 'Voltar ao jogo'
+    backToGame: 'Voltar ao jogo',
+    guideCtaText: "Quer entender mais sobre Teoria dos Jogos e o Dilema do Prisioneiro?",
+    guideCtaAction: "Ler guia",
+    guideFooterLink: "Guia de Teoria dos Jogos"
   },
   en: {
-    pageTitle: "Prisoner's Dilemma Online — Can You Trust a Stranger?",
+    pageTitle: "Prisoner's Dilemma Online — Multiplayer Game Theory Game",
     muteSound: 'Mute sound',
     unmuteSound: 'Unmute sound',
     selectLanguage: 'Select language',
@@ -181,10 +187,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconnecting to match...',
     retryBtn: 'Retry',
     gameOverFallbackNotice: 'The full result screen failed to load, but your authoritative server score is shown below.',
-    backToGame: 'Back to game'
+    backToGame: 'Back to game',
+    guideCtaText: "Want to learn more about Game Theory and the Prisoner's Dilemma?",
+    guideCtaAction: "Read guide",
+    guideFooterLink: "Game Theory Guide"
   },
   es: {
-    pageTitle: 'Dilema del Prisionero Online — ¿Confiarías en un desconocido?',
+    pageTitle: "El Dilema del Prisionero Online — Teoría de Juegos",
     muteSound: 'Silenciar sonido',
     unmuteSound: 'Activar sonido',
     selectLanguage: 'Seleccionar idioma',
@@ -222,10 +231,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconectando...',
     retryBtn: 'Reintentar',
     gameOverFallbackNotice: 'No se pudo cargar la pantalla completa, pero tu resultado oficial está abajo.',
-    backToGame: 'Volver al juego'
+    backToGame: 'Volver al juego',
+    guideCtaText: "¿Quieres saber más sobre Teoría de Juegos y el Dilema del Prisionero?",
+    guideCtaAction: "Leer guía",
+    guideFooterLink: "Guía de Teoría de Juegos"
   },
   fr: {
-    pageTitle: 'Dilemme du Prisonnier Online — Faites-vous confiance à un inconnu ?',
+    pageTitle: "Dilemme du Prisonnier en Ligne — Théorie des Jeux",
     muteSound: 'Couper le son',
     unmuteSound: 'Activer le son',
     selectLanguage: 'Choisir la langue',
@@ -263,10 +275,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Reconnexion...',
     retryBtn: 'Réessayer',
     gameOverFallbackNotice: 'Écran complet indisponible, voici votre score officiel.',
-    backToGame: 'Retour au jeu'
+    backToGame: 'Retour au jeu',
+    guideCtaText: "Envie d’en savoir plus sur la Théorie des Jeux et le Dilemme du Prisonnier ?",
+    guideCtaAction: "Lire le guide",
+    guideFooterLink: "Guide de Théorie des Jeux"
   },
   de: {
-    pageTitle: 'Gefangenendilemma Online — Vertraut man einem Fremden?',
+    pageTitle: "Gefangenendilemma Online — Spieltheorie Multiplayer",
     muteSound: 'Ton aus',
     unmuteSound: 'Ton an',
     selectLanguage: 'Sprache wählen',
@@ -304,10 +319,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: 'Verbindung wird wiederhergestellt...',
     retryBtn: 'Erneut versuchen',
     gameOverFallbackNotice: 'Vollansicht fehlgeschlagen — dein offizielles Ergebnis steht unten.',
-    backToGame: 'Zurück zum Spiel'
+    backToGame: 'Zurück zum Spiel',
+    guideCtaText: "Mehr über Spieltheorie und das Gefangenendilemma lernen?",
+    guideCtaAction: "Leitfaden lesen",
+    guideFooterLink: "Spieltheorie-Leitfaden"
   },
   ja: {
-    pageTitle: "Prisoner's Dilemma Online — 相手を信じられますか？",
+    pageTitle: "囚人のジレンマ オンライン — ゲーム理論マルチプレイ",
     muteSound: '消音',
     unmuteSound: '音声オン',
     selectLanguage: '言語を選択',
@@ -345,10 +363,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: '再接続中...',
     retryBtn: '再試行',
     gameOverFallbackNotice: '画面の読み込みに失敗しましたが、確定スコアは以下に保存されています。',
-    backToGame: 'ゲームに戻る'
+    backToGame: 'ゲームに戻る',
+    guideCtaText: "ゲーム理論と囚人のジレンマをもっと知りたいですか？",
+    guideCtaAction: "ガイドを読む",
+    guideFooterLink: "ゲーム理論ガイド"
   },
   ko: {
-    pageTitle: "Prisoner's Dilemma Online — 낯선 상대를 믿을 수 있을까요?",
+    pageTitle: "죄수의 딜레마 온라인 — 게임 이론 멀티플레이",
     muteSound: '음소거',
     unmuteSound: '소리 켜기',
     selectLanguage: '언어 선택',
@@ -386,10 +407,13 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: '재연결 중...',
     retryBtn: '다시 시도',
     gameOverFallbackNotice: '결과 화면을 불러오지 못했지만 서버 점수는 아래에 표시됩니다.',
-    backToGame: '게임으로 돌아가기'
+    backToGame: '게임으로 돌아가기',
+    guideCtaText: "게임 이론과 죄수의 딜레마가 더 궁금하신가요?",
+    guideCtaAction: "가이드 보기",
+    guideFooterLink: "게임 이론 가이드"
   },
   zh: {
-    pageTitle: "Prisoner's Dilemma Online — 你能信任陌生人吗？",
+    pageTitle: "囚徒困境在线 — 博弈论多人实时对战游戏",
     muteSound: '静音',
     unmuteSound: '开启声音',
     selectLanguage: '选择语言',
@@ -427,6 +451,9 @@ export const EXTRA_TRANSLATIONS: Record<Locale, ExtraTranslations> = {
     reconnectingBanner: '正在重新连接...',
     retryBtn: '重试',
     gameOverFallbackNotice: '完整结算页加载失败，但你的服务器官方得分如下。',
-    backToGame: '返回游戏'
+    backToGame: '返回游戏',
+    guideCtaText: "想更深入了解博弈论和囚徒困境吗？",
+    guideCtaAction: "阅读指南",
+    guideFooterLink: "博弈论指南"
   }
 };

@@ -15,6 +15,8 @@ interface LobbyScreenProps {
   onPlay: () => void;
   onStartLab: (length: 4 | 6 | 10) => void;
   onOpenPrivacy: () => void;
+  onOpenGuide?: () => void;
+  guideHref?: string;
   isLoggedIn: boolean;
   userHandle: string | null;
   userRank: number | null;
@@ -35,6 +37,8 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   onPlay,
   onStartLab,
   onOpenPrivacy,
+  onOpenGuide,
+  guideHref = '/guide',
   isLoggedIn,
   userHandle,
   userRank,
@@ -418,6 +422,18 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               <span className="font-bold uppercase tracking-wider text-[11px] text-[#544E46]">
                 {t.theoryCopy.linksLabel}
               </span>
+              {onOpenGuide && (
+                <a
+                  href={guideHref}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenGuide();
+                  }}
+                  className="inline-flex items-center gap-1 font-bold text-[#1D773F] hover:text-[#15592F] underline underline-offset-4 decoration-[#1D773F]/40 hover:decoration-[#1D773F]"
+                >
+                  {t.guideFooterLink}
+                </a>
+              )}
               <a
                 href="https://ncase.me/trust/"
                 target="_blank"
@@ -441,8 +457,21 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </section>
       </div>
 
-      {/* Subtle Privacy/Terms & Localized SEO Links Footer */}
-      <footer className="mt-auto pt-5 pb-2 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5">
+      {/* Subtle Guide, Privacy/Terms & Localized SEO Links Footer */}
+      <footer className="mt-auto pt-5 pb-2 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 sm:gap-5">
+        <a
+          href={guideHref}
+          data-testid="lobby-guide-link"
+          onClick={(e) => {
+            if (!onOpenGuide) return;
+            e.preventDefault();
+            onOpenGuide();
+          }}
+          className="inline-flex items-center gap-1.5 text-xs lg:text-sm font-semibold text-[#1D773F] hover:text-[#15592F] underline underline-offset-4 decoration-[#1D773F]/40 hover:decoration-[#1D773F] py-2 px-3 rounded-lg transition-colors"
+        >
+          <span>{t.guideFooterLink}</span>
+        </a>
+
         <a
           href="/terms"
           data-testid="privacy-btn"

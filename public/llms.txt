@@ -34,7 +34,9 @@ The leaderboard ranks registered players using a Bayesian-smoothed coins-per-rou
 
 ## Key Links
 - [Play Prisoner's Dilemma Online (EN)](https://prisonersdilemma.cloud.run/): Launch a real-time match or open the 20-bot Strategy Lab.
+- [Game Theory & Prisoner's Dilemma Guide (EN)](https://prisonersdilemma.cloud.run/guide): Practical guide to the payoff matrix, Nash vs Pareto, Axelrod's Tit for Tat, and curated resources.
 - [Dilema do Prisioneiro Online (PT-BR)](https://prisonersdilemma.cloud.run/pt): Versão em português com Teoria dos Jogos, Olho por Olho e 20 bots.
+- [Guia de Teoria dos Jogos (PT-BR)](https://prisonersdilemma.cloud.run/pt/guia): Guia completo em português com matriz, estratégias clássicas e recomendações em PT-BR e EN.
 - [El Dilema del Prisionero Online (ES)](https://prisonersdilemma.cloud.run/es): Versión en español.
 - [Full Game Theory & 20-Bot Reference (llms-full.txt)](https://prisonersdilemma.cloud.run/llms-full.txt): Complete strategy catalog, Nash vs Pareto breakdown, and bilingual FAQ.
 - [Terms & Privacy](https://prisonersdilemma.cloud.run/terms): Concise rules, cookie-less privacy summary, and account deletion details.

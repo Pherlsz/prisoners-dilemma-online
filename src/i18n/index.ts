@@ -17,10 +17,20 @@ export type Translations = BaseTranslations & ExtraTranslations;
 
 const LOCALE_STORAGE_KEY = 'trustfold_locale';
 
+export function getGuidePathForLocale(locale: Locale): string {
+  if (locale === 'en') return '/guide';
+  if (locale === 'pt') return '/pt/guia';
+  if (locale === 'es') return '/es/guia';
+  return `/${locale}/guide`;
+}
+
 export function getLocaleFromPath(pathname?: string): Locale | null {
   const clean = (pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/'))
     .replace(/\/+$/, '')
     .toLowerCase();
+  const guideMatch = clean.match(/^\/(pt|es|fr|de|ja|ko|zh)\/(guia|guide)$/);
+  if (guideMatch) return guideMatch[1] as Locale;
+  if (clean === '/guide') return 'en';
   const code = clean.slice(1) as Locale;
   if (clean.startsWith('/') && SUPPORTED_LOCALES.includes(code) && code !== 'en') {
     return code;
@@ -58,23 +68,36 @@ export function detectInitialLocale(): Locale {
   return 'en';
 }
 
-export function applyDocumentLocale(locale: Locale) {
+const GUIDE_PAGE_TITLES: Record<Locale, string> = {
+  en: "Prisoner's Dilemma & Game Theory Guide — Strategies, Payoffs & Axelrod",
+  pt: 'Guia do Dilema do Prisioneiro e Teoria dos Jogos — Estratégias e Exemplos',
+  es: 'Guía del Dilema del Prisionero y Teoría de Juegos — Estrategias y Recursos',
+  fr: 'Guide du Dilemme du Prisonnier et Théorie des Jeux — Stratégies',
+  de: 'Gefangenendilemma & Spieltheorie Leitfaden — Strategien & Axelrod',
+  ja: '囚人のジレンマとゲーム理論ガイド — 利得表・戦略・おすすめ教材',
+  ko: '죄수의 딜레마와 게임 이론 가이드 — 보수 행렬·전략·추천 자료',
+  zh: '囚徒困境与博弈论指南 — 收益矩阵、经典策略与精选资料'
+};
+
+export function applyDocumentLocale(locale: Locale, pageType: 'game' | 'guide' | 'terms' = 'game') {
   const htmlLang = locale === 'pt' ? 'pt-BR' : locale === 'zh' ? 'zh-CN' : locale;
   document.documentElement.lang = htmlLang;
-  document.title = EXTRA_TRANSLATIONS[locale].pageTitle;
-  const descEl = document.querySelector('meta[name="description"]');
-  if (descEl) {
-    descEl.setAttribute('content', TRANSLATIONS[locale].tagline);
+  if (pageType === 'game') {
+    document.title = EXTRA_TRANSLATIONS[locale].pageTitle;
+  } else if (pageType === 'guide') {
+    document.title = GUIDE_PAGE_TITLES[locale];
+  } else {
+    document.title = `${EXTRA_TRANSLATIONS[locale].privacyTitle} — Prisoner's Dilemma Online`;
   }
 }
 
-export function saveUserLocale(locale: Locale) {
+export function saveUserLocale(locale: Locale, pageType: 'game' | 'guide' | 'terms' = 'game') {
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
     // ignore storage errors
   }
-  applyDocumentLocale(locale);
+  applyDocumentLocale(locale, pageType);
 }
 
 export function getBrand(locale: Locale) {

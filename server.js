@@ -36,7 +36,7 @@ import {
 } from './shared/game-engine.js';
 import geoip from 'geoip-country';
 import { resolveGeoFromTimezone, getContinentForCountry, getTimeBucket } from './shared/geo-tz.js';
-import { PATH_TO_LOCALE, renderLocalizedHtml } from './shared/seo-meta.js';
+import { PATH_TO_LOCALE, GUIDE_PATH_TO_LOCALE, renderLocalizedHtml, renderGuideHtml, renderTermsHtml } from './shared/seo-meta.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -410,7 +410,11 @@ function sanitizeMapKey(raw, fallback = 'unknown', allowDot = false) {
   return cleaned;
 }
 
-const VALID_LANDING_PATHS = new Set(['/', '/pt', '/es', '/fr', '/de', '/ja', '/ko', '/zh', '/terms']);
+const VALID_LANDING_PATHS = new Set([
+  '/', '/pt', '/es', '/fr', '/de', '/ja', '/ko', '/zh',
+  '/guide', '/pt/guia', '/es/guia', '/fr/guide', '/de/guide', '/ja/guide', '/ko/guide', '/zh/guide',
+  '/terms'
+]);
 
 function sanitizeLandingPath(raw) {
   const clean = String(raw || '/').replace(/\/+$/, '').toLowerCase() || '/';
@@ -419,7 +423,7 @@ function sanitizeLandingPath(raw) {
 
 function landingPathToKey(p) {
   const clean = sanitizeLandingPath(p);
-  return clean === '/' ? 'root' : clean.replace(/^\//, '');
+  return clean === '/' ? 'root' : clean.replace(/^\//, '').replace(/\//g, '_');
 }
 
 function sanitizeClientContext(raw, locale, headerCountry, serverMeta = {}) {
@@ -1769,6 +1773,7 @@ const ALLOWED_UI_EVENTS = z.enum([
   'lobby_view',
   'queue_join',
   'queue_cancel',
+  'guide_open',
   'share_open',
   'share_native',
   'share_download_png',
@@ -2577,6 +2582,7 @@ app.get('/api/admin/analytics/overview', adminLimiter, requireAdmin, async (_req
       lobby_view: Number(ev.lobby_view || 0),
       queue_join: Number(ev.queue_join || 0),
       queue_cancel: Number(ev.queue_cancel || 0),
+      guide_open: Number(ev.guide_open || 0),
       share_open: Number(ev.share_open || 0),
       share_native: Number(ev.share_native || 0),
       share_download_png: Number(ev.share_download_png || 0),
@@ -3635,22 +3641,28 @@ const distDir = path.join(__dirname, 'dist');
 if (fs.existsSync(distDir)) {
   const baseHtmlPath = path.join(distDir, 'index.html');
   const localizedHtmlCache = new Map();
+  const guideHtmlCache = new Map();
+  let termsHtmlCache = null;
   if (fs.existsSync(baseHtmlPath)) {
     const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
     for (const loc of ['en', 'pt', 'es', 'fr', 'de', 'ja', 'ko', 'zh']) {
       localizedHtmlCache.set(loc, renderLocalizedHtml(baseHtml, loc));
+      guideHtmlCache.set(loc, renderGuideHtml(baseHtml, loc));
     }
+    termsHtmlCache = renderTermsHtml(baseHtml);
   }
 
-  const sendLocalizedHtml = (res, locale) => {
+  const sendHtml = (res, html) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    const html = localizedHtmlCache.get(locale) || localizedHtmlCache.get('en');
-    if (html) {
-      return res.send(html);
-    }
+    if (html) return res.send(html);
     return res.sendFile(baseHtmlPath);
   };
+
+  const sendLocalizedHtml = (res, locale) =>
+    sendHtml(res, localizedHtmlCache.get(locale) || localizedHtmlCache.get('en'));
+  const sendGuideHtml = (res, locale) =>
+    sendHtml(res, guideHtmlCache.get(locale) || guideHtmlCache.get('en'));
 
   app.use(
     express.static(distDir, {
@@ -3691,15 +3703,31 @@ if (fs.existsSync(distDir)) {
     const loc = PATH_TO_LOCALE[cleanPath] || 'en';
     return sendLocalizedHtml(res, loc);
   });
+  app.get('/guide', (_req, res) => sendGuideHtml(res, 'en'));
+  app.get(/^\/(pt|es|fr|de|ja|ko|zh)\/(guia|guide)\/?$/, (req, res) => {
+    const cleanPath = (req.path || '/guide').replace(/\/+$/, '').toLowerCase();
+    const loc = GUIDE_PATH_TO_LOCALE[cleanPath] || 'en';
+    return sendGuideHtml(res, loc);
+  });
+  app.get(/^\/(terms|termos)\/?$/, (_req, res) => sendHtml(res, termsHtmlCache));
 
   app.get('/{*splat}', (req, res) => {
-    const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
+    const cleanPath = (req.path || '/').replace(/\/+$/, '').toLowerCase() || '/';
     const isIndexable =
-      cleanPath === '/' || cleanPath === '/terms' || Boolean(PATH_TO_LOCALE[cleanPath.toLowerCase()]);
+      cleanPath === '/' ||
+      cleanPath === '/terms' ||
+      Boolean(PATH_TO_LOCALE[cleanPath]) ||
+      Boolean(GUIDE_PATH_TO_LOCALE[cleanPath]);
     if (!isIndexable) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
-    const loc = PATH_TO_LOCALE[cleanPath.toLowerCase()] || 'en';
+    if (GUIDE_PATH_TO_LOCALE[cleanPath]) {
+      return sendGuideHtml(res, GUIDE_PATH_TO_LOCALE[cleanPath]);
+    }
+    if (cleanPath === '/terms' || cleanPath === '/termos') {
+      return sendHtml(res, termsHtmlCache);
+    }
+    const loc = PATH_TO_LOCALE[cleanPath] || 'en';
     return sendLocalizedHtml(res, loc);
   });
 }

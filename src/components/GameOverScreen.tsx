@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Share2, Download, Link2, Check, X, Loader2, FlaskConical } from 'lucide-react';
+import { Share2, Download, Link2, Check, X, Loader2, FlaskConical, BookOpen, ArrowRight } from 'lucide-react';
 import { PlayerAvatar, OpponentAvatar, CoinIcon, getReactionMoods } from './Avatars';
 import { ModalDialog } from './ModalDialog';
 import { LabSummaryScreen } from './LabSummaryScreen';
@@ -19,6 +19,8 @@ interface GameOverScreenProps {
   onOpenAuth: () => void;
   onPlayAgain: () => void;
   onBackToLobby: () => void;
+  onOpenGuide?: () => void;
+  guideHref?: string;
   onLabNext?: () => void;
   onLabExit?: () => void;
 }
@@ -34,6 +36,8 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
   onOpenAuth,
   onPlayAgain,
   onBackToLobby,
+  onOpenGuide,
+  guideHref = '/guide',
   onLabNext,
   onLabExit
 }) => {
@@ -451,6 +455,29 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
           )}
         </div>
       </div>
+
+      {/* Subtle post-match learning CTA */}
+      {onOpenGuide && (
+        <div className="flex justify-center pt-1">
+          <a
+            href={guideHref}
+            data-testid="gameover-guide-cta"
+            onClick={(e) => {
+              e.preventDefault();
+              trackTelemetryEvent('guide_open');
+              onOpenGuide();
+            }}
+            className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 rounded-full bg-[#FFFDF8] border border-[#DDD4C2] hover:border-[#1B1916] text-xs sm:text-sm font-medium text-[#4C4740] hover:text-[#1B1916] transition-colors no-underline"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#1D773F] shrink-0" strokeWidth={2.25} aria-hidden="true" />
+            <span>{t.guideCtaText}</span>
+            <span className="inline-flex items-center gap-1 font-bold text-[#1D773F]">
+              {t.guideCtaAction}
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+            </span>
+          </a>
+        </div>
+      )}
 
       {/* Stories-Only Share Card Modal (2-column on Desktop, no spoiler by default) */}
       <ModalDialog

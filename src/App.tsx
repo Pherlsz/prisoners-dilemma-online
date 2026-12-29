@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X, Loader2, Trash2 } from 'lucide-react';
 import type { FirebaseUser } from './firebase';
-import { detectInitialLocale, getLocaleFromPath, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
+import { detectInitialLocale, getLocaleFromPath, getGuidePathForLocale, applyDocumentLocale, saveUserLocale, getT, formatStr, type Locale } from './i18n';
 import { SFX, setSoundEnabled } from './utils/sfx';
 import { getClientContext, recordMatchForSessionCarryover, registerTelemetrySender, trackTelemetryEvent } from './utils/telemetry';
 import { LobbyScreen } from './components/LobbyScreen';
@@ -14,6 +14,7 @@ import { sanitizeHandle, isValidHandleFormat } from '../shared/game-engine.js';
 import type { LeaderboardEntry, MatchActiveState, MatchEndData, Move, PlayerStats } from './types';
 
 const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard').then((m) => ({ default: m.AnalyticsDashboard })));
+const GuideScreen = lazy(() => import('./components/GuideScreen').then((m) => ({ default: m.GuideScreen })));
 
 const ACTIVE_MATCH_KEY = 'pdo_active_match';
 
@@ -108,6 +109,12 @@ function isTermsPath(p: string | null): boolean {
   return p === '/terms' || p === '/termos';
 }
 
+function isGuidePath(p: string | null): boolean {
+  if (!p) return false;
+  const clean = p.toLowerCase();
+  return clean === '/guide' || /^\/(pt|es|fr|de|ja|ko|zh)\/(guia|guide)$/.test(clean);
+}
+
 function isLocalePath(p: string | null): boolean {
   return Boolean(p && getLocaleFromPath(p));
 }
@@ -115,11 +122,12 @@ function isLocalePath(p: string | null): boolean {
 export function App() {
   const [pendingPath, setPendingPath] = useState<string | null>(() => {
     const p = getInitialNonRootPath();
-    return isTermsPath(p) || isLocalePath(p) ? null : p;
+    return isTermsPath(p) || isGuidePath(p) || isLocalePath(p) ? null : p;
   });
-  const [route, setRoute] = useState<'game' | 'terms' | 'checking' | 'analytics'>(() => {
+  const [route, setRoute] = useState<'game' | 'terms' | 'guide' | 'checking' | 'analytics'>(() => {
     const p = getInitialNonRootPath();
     if (isTermsPath(p)) return 'terms';
+    if (isGuidePath(p)) return 'guide';
     if (!p || isLocalePath(p)) return 'game';
     return 'checking';
   });
@@ -184,24 +192,17 @@ export function App() {
     return fbModRef.current;
   }, []);
 
-  // Apply DOM lang + title without forcing localStorage override
+  // Apply DOM lang + title matching active route without forcing localStorage override
   useEffect(() => {
-    applyDocumentLocale(locale);
+    const pageType = route === 'guide' ? 'guide' : route === 'terms' ? 'terms' : 'game';
+    applyDocumentLocale(locale, pageType);
+  }, [locale, route]);
+
+  useEffect(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'set_locale', locale }));
     }
   }, [locale]);
-
-  // Listen to browser back/forward for route changes
-  useEffect(() => {
-    const onPop = () => {
-      const next = getInitialNonRootPath();
-      setPendingPath(next);
-      setRoute(next ? 'checking' : 'game');
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
 
   const fetchLeaderboard = useCallback(async () => {
     try {
@@ -340,16 +341,28 @@ export function App() {
     const onPopState = () => {
       const p = getInitialNonRootPath();
       if (isTermsPath(p)) {
+        applyDocumentLocale(localeRef.current, 'terms');
+        setPendingPath(null);
         setRoute('terms');
+      } else if (isGuidePath(p)) {
+        const nextLoc = (p && getLocaleFromPath(p)) || localeRef.current;
+        applyDocumentLocale(nextLoc, 'guide');
+        setLocale(nextLoc);
+        setPendingPath(null);
+        setRoute('guide');
       } else if (p && getLocaleFromPath(p)) {
         const nextLoc = getLocaleFromPath(p)!;
-        applyDocumentLocale(nextLoc);
+        applyDocumentLocale(nextLoc, 'game');
         setLocale(nextLoc);
         setPendingPath(null);
         setRoute('game');
       } else if (!p) {
+        applyDocumentLocale(localeRef.current, 'game');
         setPendingPath(null);
         setRoute('game');
+      } else {
+        setPendingPath(p);
+        setRoute('checking');
       }
     };
     window.addEventListener('popstate', onPopState);
@@ -578,19 +591,34 @@ export function App() {
               playerStatus: msg.youAutoTimeout ? 'auto' : msg.you === 'C' ? 'coop' : 'betray',
               opponentStatus: msg.them === 'C' ? 'coop' : 'betray',
               lastFeedback: { outcomeKey, youPts: msg.youPts, themPts: msg.themPts },
-              history: [
-                ...prev.history,
-                {
-                  round: msg.round,
-                  you: msg.you,
-                  them: msg.them,
-                  youPts: msg.youPts,
-                  themPts: msg.themPts,
-                  youDecisionMs: msg.youDecisionMs,
-                  youAutoTimeout: !!msg.youAutoTimeout,
-                  themAutoTimeout: !!msg.themAutoTimeout
-                }
-              ]
+              history: prev.history.some((h) => h.round === msg.round)
+                ? prev.history.map((h) =>
+                    h.round === msg.round
+                      ? {
+                          round: msg.round,
+                          you: msg.you,
+                          them: msg.them,
+                          youPts: msg.youPts,
+                          themPts: msg.themPts,
+                          youDecisionMs: msg.youDecisionMs,
+                          youAutoTimeout: !!msg.youAutoTimeout,
+                          themAutoTimeout: !!msg.themAutoTimeout
+                        }
+                      : h
+                  )
+                : [
+                    ...prev.history,
+                    {
+                      round: msg.round,
+                      you: msg.you,
+                      them: msg.them,
+                      youPts: msg.youPts,
+                      themPts: msg.themPts,
+                      youDecisionMs: msg.youDecisionMs,
+                      youAutoTimeout: !!msg.youAutoTimeout,
+                      themAutoTimeout: !!msg.themAutoTimeout
+                    }
+                  ]
             };
           });
           return;
@@ -689,33 +717,40 @@ export function App() {
     ws.send(JSON.stringify({ type: 'queue_join', locale, context: getClientContext() }));
   };
 
+  const sendWs = (payload: Record<string, unknown>): boolean => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    try {
+      ws.send(JSON.stringify(payload));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleCancelMatchmaking = () => {
     SFX.click();
     pendingPlayRef.current = false;
     setMmOpen(false);
-    wsRef.current?.send(JSON.stringify({ type: 'queue_cancel' }));
+    sendWs({ type: 'queue_cancel' });
   };
 
   const handleStartLab = (length: 4 | 6 | 10) => {
     SFX.click();
-    const ws = wsRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    if (!sendWs({ type: 'lab_start', length, locale })) return;
     trackTelemetryEvent('lab_started');
     setMmOpen(true);
-    ws.send(JSON.stringify({ type: 'lab_start', length, locale }));
   };
 
   const handleLabNext = () => {
     SFX.click();
-    const ws = wsRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    ws.send(JSON.stringify({ type: 'lab_next' }));
+    sendWs({ type: 'lab_next' });
   };
 
   const handleLabExit = () => {
     SFX.click();
     clearActiveMatchToken();
-    wsRef.current?.send(JSON.stringify({ type: 'lab_exit' }));
+    sendWs({ type: 'lab_exit' });
     setMatchState(null);
     setMatchEnd(null);
     setScreen('lobby');
@@ -723,22 +758,25 @@ export function App() {
   };
 
   const handleMove = (choice: Move) => {
-    SFX.click();
-    const currentRound = matchStateRef.current?.round;
+    const current = matchStateRef.current;
+    if (!current || current.locked || current.lastFeedback !== null) return;
     const requestId =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID()
         : `m_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    if (!sendWs({ type: 'move', choice, round: current.round, requestId })) {
+      return;
+    }
+    SFX.click();
     setMatchState((prev) =>
       prev ? { ...prev, locked: true, selectedMove: choice, playerStatus: choice === 'C' ? 'coop' : 'betray' } : prev
     );
-    wsRef.current?.send(JSON.stringify({ type: 'move', choice, round: currentRound, requestId }));
   };
 
   const handleLeaveMatch = () => {
     SFX.click();
     clearActiveMatchToken();
-    wsRef.current?.send(JSON.stringify({ type: 'leave_match' }));
+    sendWs({ type: 'leave_match' });
     setMatchState(null);
     setScreen('lobby');
   };
@@ -936,26 +974,69 @@ export function App() {
     return <main className="min-h-[100dvh]">{loadingFallback}</main>;
   }
 
+  const guideHref = getGuidePathForLocale(locale);
+  const homeHref = locale === 'en' ? '/' : `/${locale}`;
+
   const openTerms = () => {
     SFX.click();
     if (window.location.pathname !== '/terms') {
       window.history.pushState(null, '', '/terms');
     }
+    applyDocumentLocale(locale, 'terms');
     setRoute('terms');
     window.scrollTo({ top: 0 });
   };
 
   const closeTerms = () => {
     SFX.click();
-    const targetPath = locale === 'en' ? '/' : `/${locale}`;
-    window.history.pushState(null, '', targetPath);
+    window.history.pushState(null, '', homeHref);
+    applyDocumentLocale(locale, 'game');
     setRoute('game');
+  };
+
+  const openGuide = () => {
+    SFX.click();
+    if (window.location.pathname !== guideHref) {
+      window.history.pushState(null, '', guideHref);
+    }
+    applyDocumentLocale(locale, 'guide');
+    setRoute('guide');
+    window.scrollTo({ top: 0 });
+  };
+
+  const closeGuide = () => {
+    SFX.click();
+    window.history.pushState(null, '', homeHref);
+    applyDocumentLocale(locale, 'game');
+    setScreen('lobby');
+    setRoute('game');
+    window.scrollTo({ top: 0 });
   };
 
   if (route === 'terms') {
     return (
       <main className="min-h-[100dvh]">
         <TermsScreen t={t} onBack={closeTerms} />
+      </main>
+    );
+  }
+
+  if (route === 'guide') {
+    return (
+      <main className="min-h-[100dvh]">
+        <Suspense fallback={loadingFallback}>
+          <GuideScreen
+            locale={locale}
+            homeHref={homeHref}
+            onChangeLocale={(loc) => {
+              SFX.click();
+              saveUserLocale(loc, 'guide');
+              setLocale(loc);
+              window.history.replaceState(null, '', getGuidePathForLocale(loc));
+            }}
+            onBack={closeGuide}
+          />
+        </Suspense>
       </main>
     );
   }
@@ -990,7 +1071,7 @@ export function App() {
           t={t}
           onChangeLocale={(loc) => {
             SFX.click();
-            saveUserLocale(loc);
+            saveUserLocale(loc, 'game');
             setLocale(loc);
             if (getLocaleFromPath()) {
               window.history.replaceState(null, '', loc === 'en' ? '/' : `/${loc}`);
@@ -1001,6 +1082,8 @@ export function App() {
           onPlay={handlePlay}
           onStartLab={handleStartLab}
           onOpenPrivacy={openTerms}
+          onOpenGuide={openGuide}
+          guideHref={guideHref}
           isLoggedIn={!!fbUser}
           userHandle={userHandle}
           userRank={userRank}
@@ -1063,6 +1146,8 @@ export function App() {
               onTuringGuess={handleTuringGuess}
               onOpenAuth={handleOpenAuth}
               onPlayAgain={handlePlay}
+              onOpenGuide={openGuide}
+              guideHref={guideHref}
               onLabNext={handleLabNext}
               onLabExit={handleLabExit}
               onBackToLobby={() => {

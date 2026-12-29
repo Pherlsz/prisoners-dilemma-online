@@ -8,6 +8,7 @@ export type TelemetryEventName =
   | 'lobby_view'
   | 'queue_join'
   | 'queue_cancel'
+  | 'guide_open'
   | 'share_open'
   | 'share_native'
   | 'share_download_png'
@@ -34,7 +35,11 @@ export interface ClientContext {
   prevMatchBetrayed: boolean;
 }
 
-const VALID_LANDING_PATHS = new Set(['/', '/pt', '/es', '/fr', '/de', '/ja', '/ko', '/zh', '/terms']);
+const VALID_LANDING_PATHS = new Set([
+  '/', '/pt', '/es', '/fr', '/de', '/ja', '/ko', '/zh',
+  '/guide', '/pt/guia', '/es/guia', '/fr/guide', '/de/guide', '/ja/guide', '/ko/guide', '/zh/guide',
+  '/terms'
+]);
 
 // Volatile in-memory state only — never touches localStorage, sessionStorage, or cookies.
 let inMemorySessionMatches = 0;

@@ -445,6 +445,7 @@ function buildNoscriptHtml(locale) {
     .map(([code, p]) => `<a href="${p}" style="color:#1D773F;margin-right:0.65rem;">${code.toUpperCase()}</a>`)
     .join('');
 
+  const guidePath = locale === 'pt' ? '/pt/guia' : locale === 'es' ? '/es/guia' : locale === 'en' ? '/guide' : `/${locale}/guide`;
   return `<noscript>
     <main style="max-width:720px;margin:2rem auto;padding:1.5rem;font-family:system-ui,-apple-system,sans-serif;color:#1B1916;background:#F6F2E7;line-height:1.6;">
       <h1 style="font-size:2rem;margin:0 0 0.5rem;">${escapeHtml(ns.h1)}</h1>
@@ -461,7 +462,7 @@ ${matrixItems}
       </section>
       <p style="margin:1.25rem 0 0.5rem;">${escapeHtml(ns.ctaNote)}</p>
       <nav aria-label="Languages" style="margin-top:1rem;font-size:0.9rem;">
-        ${langLinks}<a href="/terms" style="color:#544E46;">Terms &amp; Privacy</a>
+        ${langLinks}<a href="${guidePath}" style="color:#1D773F;margin-right:0.65rem;">Guide</a><a href="/terms" style="color:#544E46;">Terms &amp; Privacy</a>
       </nav>
     </main>
   </noscript>`;
@@ -528,5 +529,240 @@ export function renderLocalizedHtml(baseHtml, locale) {
     `<!-- NOSCRIPT_START -->\n  ${buildNoscriptHtml(locale)}\n  <!-- NOSCRIPT_END -->`
   );
 
+  return html;
+}
+
+export const GUIDE_LOCALE_PATHS = {
+  en: '/guide',
+  pt: '/pt/guia',
+  es: '/es/guia',
+  fr: '/fr/guide',
+  de: '/de/guide',
+  ja: '/ja/guide',
+  ko: '/ko/guide',
+  zh: '/zh/guide'
+};
+
+export const GUIDE_PATH_TO_LOCALE = {
+  '/guide': 'en',
+  '/pt/guia': 'pt',
+  '/pt/guide': 'pt',
+  '/es/guia': 'es',
+  '/es/guide': 'es',
+  '/fr/guide': 'fr',
+  '/de/guide': 'de',
+  '/ja/guide': 'ja',
+  '/ko/guide': 'ko',
+  '/zh/guide': 'zh'
+};
+
+export const GUIDE_HREFLANG_LINKS = [
+  { hreflang: 'x-default', path: '/guide' },
+  { hreflang: 'en', path: '/guide' },
+  { hreflang: 'pt-BR', path: '/pt/guia' },
+  { hreflang: 'pt', path: '/pt/guia' },
+  { hreflang: 'es', path: '/es/guia' },
+  { hreflang: 'fr', path: '/fr/guide' },
+  { hreflang: 'de', path: '/de/guide' },
+  { hreflang: 'ja', path: '/ja/guide' },
+  { hreflang: 'ko', path: '/ko/guide' },
+  { hreflang: 'zh-Hans', path: '/zh/guide' }
+];
+
+export const GUIDE_SEO_BY_LOCALE = {
+  en: {
+    title: "Prisoner's Dilemma & Game Theory Guide — Strategies, Payoffs & Axelrod",
+    description:
+      "Learn the Prisoner's Dilemma and Game Theory clearly: payoff matrix (+3/+3, +5/0, +1/+1), Nash vs Pareto, Tit for Tat, and top interactive guides & videos.",
+    headline: "Prisoner's Dilemma & Game Theory: A Practical Guide",
+    homeLabel: 'Home',
+    guideLabel: 'Game Theory Guide'
+  },
+  pt: {
+    title: 'Guia do Dilema do Prisioneiro e Teoria dos Jogos — Estratégias e Exemplos',
+    description:
+      'Entenda o Dilema do Prisioneiro e a Teoria dos Jogos na prática: matriz de pontos, Equilíbrio de Nash, Olho por Olho (Tit-for-Tat) e melhores conteúdos em PT-BR e EN.',
+    headline: 'Dilema do Prisioneiro e Teoria dos Jogos: Guia Prático',
+    homeLabel: 'Início',
+    guideLabel: 'Guia de Teoria dos Jogos'
+  },
+  es: {
+    title: 'Guía del Dilema del Prisionero y Teoría de Juegos — Estrategias y Recursos',
+    description:
+      'Aprende el Dilema del Prisionero y la Teoría de Juegos: matriz de pagos, Equilibrio de Nash, Ojo por Ojo (Tit for Tat) y mejores recursos en español e inglés.',
+    headline: 'Dilema del Prisionero y Teoría de Juegos: Guía Práctica',
+    homeLabel: 'Inicio',
+    guideLabel: 'Guía de Teoría de Juegos'
+  },
+  fr: {
+    title: 'Guide du Dilemme du Prisonnier et Théorie des Jeux — Stratégies',
+    description:
+      'Comprendre le Dilemme du Prisonnier et la Théorie des Jeux : matrice des gains, équilibre de Nash, Donnant-Donnant et meilleures ressources.',
+    headline: 'Dilemme du Prisonnier et Théorie des Jeux : Guide Pratique',
+    homeLabel: 'Accueil',
+    guideLabel: 'Guide de Théorie des Jeux'
+  },
+  de: {
+    title: 'Gefangenendilemma & Spieltheorie Leitfaden — Strategien & Axelrod',
+    description:
+      'Verstehe das Gefangenendilemma und die Spieltheorie: Auszahlungsmatrix, Nash-Gleichgewicht, Tit for Tat und kuratierte Empfehlungen.',
+    headline: 'Gefangenendilemma & Spieltheorie: Praktischer Leitfaden',
+    homeLabel: 'Start',
+    guideLabel: 'Spieltheorie-Leitfaden'
+  },
+  ja: {
+    title: '囚人のジレンマとゲーム理論ガイド — 利得表・戦略・おすすめ教材',
+    description:
+      '囚人のジレンマとゲーム理論を分かりやすく解説。利得表、ナッシュ均衡、しっぺ返し戦略、日本語と英語のおすすめリソース。',
+    headline: '囚人のジレンマとゲーム理論：実践ガイド',
+    homeLabel: 'ホーム',
+    guideLabel: 'ゲーム理論ガイド'
+  },
+  ko: {
+    title: '죄수의 딜레마와 게임 이론 가이드 — 보수 행렬·전략·추천 자료',
+    description:
+      '죄수의 딜레마와 게임 이론을 쉽게 정리했습니다. 보수 행렬, 내쉬 균형, 팃포탯, 한국어 및 영어 추천 자료.',
+    headline: '죄수의 딜레마와 게임 이론: 실전 가이드',
+    homeLabel: '홈',
+    guideLabel: '게임 이론 가이드'
+  },
+  zh: {
+    title: '囚徒困境与博弈论指南 — 收益矩阵、经典策略与精选资料',
+    description:
+      '通俗讲解囚徒困境与博弈论：收益矩阵、纳什均衡、以牙还牙（Tit for Tat）及中英文精选学习资源。',
+    headline: '囚徒困境与博弈论：实用指南',
+    homeLabel: '首页',
+    guideLabel: '博弈论指南'
+  }
+};
+
+export function renderGuideHtml(baseHtml, locale) {
+  const loc = GUIDE_SEO_BY_LOCALE[locale] ? locale : 'en';
+  const seo = SEO_BY_LOCALE[loc] || SEO_BY_LOCALE.en;
+  const gSeo = GUIDE_SEO_BY_LOCALE[loc];
+  const guidePath = GUIDE_LOCALE_PATHS[loc];
+  const guideUrl = `${SITE_ORIGIN}${guidePath}`;
+  const homeUrl = `${SITE_ORIGIN}${seo.path}`;
+
+  const hreflangBlock = GUIDE_HREFLANG_LINKS.map(
+    (item) => `  <link rel="alternate" hreflang="${item.hreflang}" href="${SITE_ORIGIN}${item.path}" />`
+  ).join('\n');
+
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: gSeo.headline,
+        description: gSeo.description,
+        inLanguage: seo.htmlLang,
+        url: guideUrl,
+        mainEntityOfPage: guideUrl,
+        image: `${SITE_ORIGIN}/og-card.png`,
+        datePublished: '2026-12-29',
+        dateModified: '2026-12-29',
+        author: { '@type': 'Organization', name: "Prisoner's Dilemma Online", url: `${SITE_ORIGIN}/` },
+        publisher: {
+          '@type': 'Organization',
+          name: "Prisoner's Dilemma Online",
+          url: `${SITE_ORIGIN}/`,
+          logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/icon-192.png` }
+        },
+        about: seo.about
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: gSeo.homeLabel, item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: gSeo.guideLabel, item: guideUrl }
+        ]
+      },
+      {
+        '@type': 'FAQPage',
+        inLanguage: seo.htmlLang,
+        mainEntity: seo.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a }
+        }))
+      }
+    ]
+  };
+  const jsonLdStr = JSON.stringify(graph, null, 2).replace(/<\//g, '<\\/');
+
+  let html = baseHtml;
+  html = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${seo.htmlLang}"`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(gSeo.title)}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="description" content="${escapeHtml(gSeo.description)}" />`
+  );
+  html = html.replace(
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/i,
+    `<link rel="canonical" href="${guideUrl}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:type" content="article" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:url" content="${guideUrl}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:site_name"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:site_name" content="${escapeHtml(seo.siteName)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:title" content="${escapeHtml(gSeo.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:description" content="${escapeHtml(gSeo.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:locale" content="${seo.ogLocale}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:title" content="${escapeHtml(gSeo.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:description" content="${escapeHtml(gSeo.description)}" />`
+  );
+  html = html.replace(
+    /<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/,
+    `<!-- HREFLANG_START -->\n${hreflangBlock}\n  <!-- HREFLANG_END -->`
+  );
+  html = html.replace(
+    /<!-- JSONLD_START -->[\s\S]*?<!-- JSONLD_END -->/,
+    `<!-- JSONLD_START -->\n  <script type="application/ld+json">\n${jsonLdStr}\n  </script>\n  <!-- JSONLD_END -->`
+  );
+  html = html.replace(
+    /<!-- NOSCRIPT_START -->[\s\S]*?<!-- NOSCRIPT_END -->/,
+    `<!-- NOSCRIPT_START -->\n  <noscript><main style="max-width:720px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;color:#1B1916;background:#F6F2E7;"><h1>${escapeHtml(gSeo.headline)}</h1><p>${escapeHtml(gSeo.description)}</p><p><a href="${seo.path}">${escapeHtml(gSeo.homeLabel)}</a></p></main></noscript>\n  <!-- NOSCRIPT_END -->`
+  );
+  return html;
+}
+
+export function renderTermsHtml(baseHtml) {
+  const url = `${SITE_ORIGIN}/terms`;
+  let html = baseHtml;
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>Terms &amp; Privacy — Prisoner&#39;s Dilemma Online</title>`);
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="description" content="Simple terms and cookie-less privacy summary for Prisoner's Dilemma Online." />`
+  );
+  html = html.replace(
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/i,
+    `<link rel="canonical" href="${url}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:url" content="${url}" />`
+  );
   return html;
 }
