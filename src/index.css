@@ -220,6 +220,35 @@ dialog.native-modal::backdrop {
     z-index: 5;
     pointer-events: none;
   }
+
+  /* Long-form editorial guide typography — crisp Plus Jakarta Sans instead of display Fredoka */
+  .guide-article {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', sans-serif;
+    -webkit-font-smoothing: auto;
+    color: #1F1C19;
+  }
+
+  .guide-article h1,
+  .guide-article h2,
+  .guide-article h3 {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', sans-serif;
+    letter-spacing: -0.015em;
+    color: #141210;
+  }
+
+  .guide-article h2 {
+    letter-spacing: -0.01em;
+  }
+
+  .guide-article h3 {
+    letter-spacing: 0;
+  }
+
+  .guide-body {
+    font-weight: 450;
+    line-height: 1.75;
+    color: #1F1C19;
+  }
 }
 
 /* Gentle reveal pop — no shaking */

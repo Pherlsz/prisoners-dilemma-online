@@ -373,7 +373,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               {t.rulesCopy.items.map((item) => (
                 <div key={item.title} className="py-3.5 grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-1 sm:gap-4">
                   <dt className="text-sm lg:text-[15px] font-bold text-[#1B1916]">{item.title}</dt>
-                  <dd className="text-sm lg:text-[15px] text-[#4C4740] leading-relaxed m-0">{item.body}</dd>
+                  <dd className="text-sm lg:text-[15px] font-[450] text-[#26231F] leading-relaxed m-0">{item.body}</dd>
                 </div>
               ))}
             </dl>
@@ -385,7 +385,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             role="tabpanel"
             aria-labelledby="lobby-tab-theory"
             hidden={activeTab !== 'theory'}
-            className={activeTab === 'theory' ? 'flex flex-col gap-5 text-sm lg:text-base leading-[1.75] text-[#35312C]' : 'hidden'}
+            className={activeTab === 'theory' ? 'flex flex-col gap-5 text-sm lg:text-base font-[450] leading-[1.75] text-[#1F1C19]' : 'hidden'}
           >
             <section>
               <h2 className="font-display text-xl lg:text-2xl font-bold text-[#1B1916] mb-1.5 mt-0">
